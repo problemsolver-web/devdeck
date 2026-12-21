@@ -118,7 +118,10 @@ test('1.3 loop: system prompt tells the model calling nothing is valid, in both 
   // 1.4.0: the rule must not contain a literal phrase the model can
   // echo as its answer ("NO tool" was copied verbatim on web_search).
   assert.ok(!fc.includes('NO tool') && !js.includes('NO tool'), 'system prompt must not contain the literal phrase NO tool');
-  assert.match(fc, /Available tools:\n- calculator: Calculate\./);
+  // 1.8.4: FC mode sends schemas natively, so the system prompt no
+  // longer duplicates the tool list; JSON mode still lists them.
+  assert.ok(!fc.includes('Available tools:'), 'FC system prompt must not duplicate the native schemas');
+  assert.match(js, /Available tools:\n- calculator: Calculate\./);
 });
 
 test('1.3 loop: a reply with no tool call is the final answer (irrelevance)', async () => {

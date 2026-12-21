@@ -1,0 +1,330 @@
+{
+  "devdeckVersion": "1.8.4",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals (DevDeck agent loop over DevDeck tool pipeline)",
+  "control": null,
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "ollama",
+    "id": "qwen2.5:3b-instruct",
+    "baseUrl": "http://127.0.0.1:11434/v1"
+  },
+  "modelFallback": null,
+  "modelsUsed": [
+    "qwen2.5:3b-instruct"
+  ],
+  "date": "2026-12-21",
+  "label": "1.8.4-wave3-simple",
+  "categories": "simple_,multiple,parallel",
+  "compressSchemas": false,
+  "stripBoilerplate": false,
+  "multiTurnNudge": false,
+  "multiTurnRepPrompt": false,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 8,
+  "total": 12,
+  "passed": 10,
+  "skipped": 0,
+  "failed": 2,
+  "score": "10/12 (0 skipped)",
+  "totalPromptTokens": 18058,
+  "totalCompletionTokens": 1574,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "multiple_0",
+      "pass": false,
+      "ms": 77432,
+      "detail": "called triangle_properties.get with wrong args: {\"side1\":5,\"side2\":4,\"side3\":3} (expected {\"side1\":5,\"side2\":4,\"side3\":3,\"get_area\":\"\",\"get_perimeter\":\"\",\"get_angles\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 1344,
+      "completionTokens": 90,
+      "costUsd": 0,
+      "modelsUsed": [
+        "qwen2.5:3b-instruct"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "triangle_properties.get",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_0",
+      "pass": true,
+      "ms": 87130.6,
+      "detail": "called spotify.play with correct args",
+      "modelCalls": 2,
+      "promptTokens": 799,
+      "completionTokens": 96,
+      "costUsd": 0,
+      "modelsUsed": [
+        "qwen2.5:3b-instruct"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "spotify.play",
+          "ok": true
+        },
+        {
+          "tool": "spotify.play",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_multiple_0",
+      "pass": true,
+      "ms": 228893.3,
+      "detail": "called math_toolkit.sum_of_multiples with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1779,
+      "completionTokens": 325,
+      "costUsd": 0,
+      "modelsUsed": [
+        "qwen2.5:3b-instruct"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math_toolkit.sum_of_multiples",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.product_of_primes",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.sum_of_multiples",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.product_of_primes",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_java_0",
+      "pass": true,
+      "ms": 54176.2,
+      "detail": "called GeometryPresentation.createPresentation with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1262,
+      "completionTokens": 86,
+      "costUsd": 0,
+      "modelsUsed": [
+        "qwen2.5:3b-instruct"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "GeometryPresentation.createPresentation",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_javascript_0",
+      "pass": true,
+      "ms": 27996.2,
+      "detail": "called validateUserInput with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1270,
+      "completionTokens": 82,
+      "costUsd": 0,
+      "modelsUsed": [
+        "qwen2.5:3b-instruct"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "validateUserInput",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_python_0",
+      "pass": true,
+      "ms": 36081.3,
+      "detail": "called calculate_triangle_area with correct args",
+      "modelCalls": 4,
+      "promptTokens": 1813,
+      "completionTokens": 103,
+      "costUsd": 0,
+      "modelsUsed": [
+        "qwen2.5:3b-instruct"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "calculate_triangle_area",
+          "ok": true
+        },
+        {
+          "tool": "calculate_triangle_area",
+          "ok": true
+        },
+        {
+          "tool": "calculate_triangle_area",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multiple_1",
+      "pass": true,
+      "ms": 56116.1,
+      "detail": "called math.triangle_area_heron with correct args",
+      "modelCalls": 5,
+      "promptTokens": 3460,
+      "completionTokens": 159,
+      "costUsd": 0,
+      "modelsUsed": [
+        "qwen2.5:3b-instruct"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math.triangle_area_heron",
+          "ok": true
+        },
+        {
+          "tool": "math.triangle_area_base_height",
+          "ok": true
+        },
+        {
+          "tool": "math.triangle_area_base_height",
+          "ok": true
+        },
+        {
+          "tool": "math.triangle_area_heron",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_1",
+      "pass": true,
+      "ms": 35692.6,
+      "detail": "called calculate_em_force with correct args",
+      "modelCalls": 2,
+      "promptTokens": 946,
+      "completionTokens": 103,
+      "costUsd": 0,
+      "modelsUsed": [
+        "qwen2.5:3b-instruct"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "calculate_em_force",
+          "ok": true
+        },
+        {
+          "tool": "calculate_em_force",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_multiple_1",
+      "pass": true,
+      "ms": 58214,
+      "detail": "called area_rectangle.calculate with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1824,
+      "completionTokens": 171,
+      "costUsd": 0,
+      "modelsUsed": [
+        "qwen2.5:3b-instruct"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "area_rectangle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_circle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_rectangle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_circle.calculate",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_java_1",
+      "pass": false,
+      "ms": 42100.6,
+      "detail": "called SQLCompletionAnalyzer.makeProposalsFromObject with wrong args: {\"object\":\"Customers\",\"useShortName\":true,\"params\":{\"limit\":50,\"schemaFilter\":\"public\"}} (expected {\"object\":\"Customers\",\"useShortName\":true,\"params\":{\"limit\":[50],\"schemaFilter\":[\"public\"]}})",
+      "modelCalls": 3,
+      "promptTokens": 1464,
+      "completionTokens": 139,
+      "costUsd": 0,
+      "modelsUsed": [
+        "qwen2.5:3b-instruct"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "SQLCompletionAnalyzer.makeProposalsFromObject",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_javascript_1",
+      "pass": true,
+      "ms": 60001.1,
+      "detail": "called getActiveDataEntries with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1472,
+      "completionTokens": 187,
+      "costUsd": 0,
+      "modelsUsed": [
+        "qwen2.5:3b-instruct"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "getActiveDataEntries",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_python_1",
+      "pass": true,
+      "ms": 14087.3,
+      "detail": "called math.factorial with correct args",
+      "modelCalls": 2,
+      "promptTokens": 625,
+      "completionTokens": 33,
+      "costUsd": 0,
+      "modelsUsed": [
+        "qwen2.5:3b-instruct"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math.factorial",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

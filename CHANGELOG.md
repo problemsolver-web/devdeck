@@ -3,6 +3,15 @@
 All notable changes. Dates are release dates on the maintainer's
 machine (Asia/Dhaka, 2026-11-28 for v1.0.0 work).
 
+## [1.8.4] — 2026-12-21
+
+Speed release: in function-calling mode the system prompt no longer
+duplicates the tool list ("- id: description" for all 86 tools,
+~7.5k chars / ~1.9k tokens per call, 23% of the measured ~8.3k-token
+per-call payload) because the schemas are already sent natively.
+JSON mode keeps the list. Explicit-args and irrelevance wording
+unchanged. Regression tests in `tests/v1.8.4.test.js`.
+
 ## [1.8.3] — 2026-12-21
 
 Bug-hunt release: systematic audit of providers, bridge/pairing,

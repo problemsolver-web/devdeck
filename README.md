@@ -1,6 +1,6 @@
 # DevDeck
 
-![DevDeck](https://img.shields.io/badge/DevDeck-1.8.3-0650FE)
+![DevDeck](https://img.shields.io/badge/DevDeck-1.8.4-0650FE)
 ![Platform](https://img.shields.io/badge/platform-Windows-blue)
 ![Electron](https://img.shields.io/badge/Electron-33-blueviolet)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -136,7 +136,7 @@ DevDeck has a **Dictate** button in the composer. It uses your OS/browser speech
 npm run dist
 ```
 
-The installer appears in `dist/` as `DevDeck-Setup-1.8.3.exe` (NSIS installer, creates Start Menu and Desktop shortcuts). **The installer is not code-signed in this repo** — sign it before distributing (see [docs/SIGNING.md](docs/SIGNING.md)). To build an unpacked folder instead (no installer):
+The installer appears in `dist/` as `DevDeck-Setup-1.8.4.exe` (NSIS installer, creates Start Menu and Desktop shortcuts). **The installer is not code-signed in this repo** — sign it before distributing (see [docs/SIGNING.md](docs/SIGNING.md)). To build an unpacked folder instead (no installer):
 
 ```powershell
 npm run pack

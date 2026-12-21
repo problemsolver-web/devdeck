@@ -241,6 +241,13 @@
   // Build the system prompt: caller prefix (or the Deck default) +
   // the irrelevance rule + the tool list. The rule is appended once,
   // even if the caller already included it.
+  // 1.8.4 (speed): the tool list is appended in JSON mode only. In
+  // function-calling mode the schemas are sent natively with every
+  // call, so listing "- id: description" again in the system prompt
+  // was pure duplication — measured 2026-12-21 with all 86 tools:
+  // ~7.5k chars (~1.9k tokens, 23% of the ~8.3k-token per-call
+  // payload) re-sent on every round for zero extra information.
+  // JSON mode has no native schemas, so it keeps the list.
   function buildSystemPrompt(opts) {
     var o = opts || {};
     var mode = o.mode === 'json' ? 'json' : 'function-calling';
@@ -248,7 +255,7 @@
     var system = base;
     if (system.indexOf('none of the provided tools is relevant') < 0) system += IRRELEVANCE_RULE;
     var schemas = Array.isArray(o.schemas) ? o.schemas : [];
-    if (schemas.length) {
+    if (mode === 'json' && schemas.length) {
       system += '\n\nAvailable tools:\n' + schemas.map(function (s) {
         return '- ' + (s.id || s.name) + ': ' + (s.description || '');
       }).join('\n');
