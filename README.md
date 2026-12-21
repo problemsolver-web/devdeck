@@ -136,7 +136,7 @@ DevDeck has a **Dictate** button in the composer. It uses your OS/browser speech
 npm run dist
 ```
 
-The installer appears in `dist/` as `DevDeck-Setup-1.8.4.exe` (NSIS installer, creates Start Menu and Desktop shortcuts). **The installer is not code-signed in this repo** — sign it before distributing (see [docs/SIGNING.md](docs/SIGNING.md)). To build an unpacked folder instead (no installer):
+On Windows, the installer appears in `dist/` as `DevDeck-Setup-1.8.4.exe` (NSIS installer, creates Start Menu and Desktop shortcuts). **The installer is not code-signed in this repo** — sign it before distributing (see [docs/SIGNING.md](docs/SIGNING.md)). Note: a portable build (`npx electron-builder --win portable`, the only .exe target that builds on Linux) uses the same filename but does not install — no shortcuts, no uninstall entry; see docs/SIGNING.md for how to tell them apart. To build an unpacked folder instead (no installer):
 
 ```powershell
 npm run pack
