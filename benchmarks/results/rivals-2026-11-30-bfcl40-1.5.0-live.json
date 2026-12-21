@@ -1,0 +1,272 @@
+{
+  "devdeckVersion": "1.5.0",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals (DevDeck agent loop over DevDeck tool pipeline)",
+  "control": null,
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "ollama",
+    "id": "qwen2.5:3b-instruct",
+    "baseUrl": "http://127.0.0.1:11434/v1"
+  },
+  "date": "2026-11-30",
+  "label": "bfcl40-1.5.0-live",
+  "categories": "live_",
+  "compressSchemas": false,
+  "stripBoilerplate": false,
+  "multiTurnNudge": false,
+  "multiTurnRepPrompt": false,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 4,
+  "total": 13,
+  "passed": 5,
+  "skipped": 2,
+  "failed": 6,
+  "score": "5/11 (2 skipped)",
+  "totalPromptTokens": 22905,
+  "totalCompletionTokens": 1636,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "live_irrelevance_0-0-0",
+      "pass": true,
+      "ms": 67729.4,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 954,
+      "completionTokens": 28,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_multiple_0-0-0",
+      "pass": false,
+      "ms": 91222,
+      "detail": "agent error: repeat-call circuit breaker tripped: ChaDri.change_drink called 3 times with identical arguments",
+      "modelCalls": 4,
+      "promptTokens": 3926,
+      "completionTokens": 232,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_0-0-0",
+      "pass": false,
+      "ms": 31062.5,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"上海, China\",\"unit\":\"celsius\"} (expected {\"location\":\"Beijing, China\",\"unit\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 863,
+      "completionTokens": 87,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_multiple_0-0-0",
+      "pass": false,
+      "ms": 79931.2,
+      "detail": "agent error: repeat-call circuit breaker tripped: ChaFod called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 2977,
+      "completionTokens": 280,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaFod",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_relevance_0-0-0",
+      "pass": null,
+      "skipped": true,
+      "ms": 0,
+      "detail": "skipped: live_relevance has no bundled ground truth (no possible_answer/BFCL_v4_live_relevance.json); grade with the official `bfcl evaluate`",
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": null,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_simple_0-0-0",
+      "pass": true,
+      "ms": 31578.7,
+      "detail": "called get_user_info with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1264,
+      "completionTokens": 89,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_user_info",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_irrelevance_1-0-1",
+      "pass": true,
+      "ms": 43414.5,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 988,
+      "completionTokens": 38,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_multiple_1-0-1",
+      "pass": false,
+      "ms": 110894.3,
+      "detail": "agent error: max steps (6) reached without a final answer",
+      "modelCalls": 6,
+      "promptTokens": 6572,
+      "completionTokens": 451,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_1-0-1",
+      "pass": false,
+      "ms": 22703.8,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"San Francisco, CA\",\"unit\":\"fahrenheit\"} (expected {\"location\":\"Boston, MA\",\"unit\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 876,
+      "completionTokens": 84,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_multiple_1-1-0",
+      "pass": false,
+      "ms": 56482.8,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"北京市, China\",\"unit\":\"metric\"} (expected {\"location\":\"Guangzhou, China\",\"unit\":\"metric\"})",
+      "modelCalls": 2,
+      "promptTokens": 1975,
+      "completionTokens": 102,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_relevance_1-1-0",
+      "pass": null,
+      "skipped": true,
+      "ms": 0,
+      "detail": "skipped: live_relevance has no bundled ground truth (no possible_answer/BFCL_v4_live_relevance.json); grade with the official `bfcl evaluate`",
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": null,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_simple_1-1-0",
+      "pass": true,
+      "ms": 52101.8,
+      "detail": "called github_star with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1530,
+      "completionTokens": 189,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "github_star",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_irrelevance_2-0-2",
+      "pass": true,
+      "ms": 12100.1,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 980,
+      "completionTokens": 56,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    }
+  ]
+}

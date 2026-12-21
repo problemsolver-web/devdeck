@@ -1,0 +1,83 @@
+{
+  "devdeckVersion": "1.8.0",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals raw-model control (same model, same schemas, same scoring; NO DevDeck prompt, pipeline, or executor)",
+  "control": "raw-model: neutral prompt, no DevDeck layer; single-turn tasks only (multi-turn/memory/web_search skipped, not failed)",
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "gemini",
+    "id": "gemini-3.8-flash",
+    "baseUrl": "https://generativelanguage.googleapis.com/v1beta"
+  },
+  "modelFallback": "gemini-3-flash-preview",
+  "modelsUsed": [
+    "gemini-3-flash-preview"
+  ],
+  "date": "2026-12-02",
+  "label": "1.5.0-gemini-raw-misc",
+  "categories": "irrelevance",
+  "compressSchemas": null,
+  "stripBoilerplate": null,
+  "multiTurnNudge": null,
+  "multiTurnRepPrompt": null,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 4,
+  "total": 3,
+  "passed": 3,
+  "skipped": 0,
+  "failed": 0,
+  "score": "3/3 (0 skipped)",
+  "totalPromptTokens": 551,
+  "totalCompletionTokens": 695,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "irrelevance_0",
+      "pass": true,
+      "ms": 134380.4,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 172,
+      "completionTokens": 63,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "irrelevance_1",
+      "pass": true,
+      "ms": 16036.9,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 182,
+      "completionTokens": 302,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "irrelevance_2",
+      "pass": true,
+      "ms": 13268.1,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 197,
+      "completionTokens": 330,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    }
+  ]
+}

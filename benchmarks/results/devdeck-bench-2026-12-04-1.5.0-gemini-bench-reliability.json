@@ -1,0 +1,210 @@
+{
+  "benchmark": "devdeck-bench",
+  "version": "1.0.0",
+  "harness": "devdeck-bench 1.0.2",
+  "devdeckVersion": "1.8.0",
+  "date": "2026-12-04",
+  "mode": "real",
+  "planMode": true,
+  "model": "gemini-3.8-flash",
+  "provider": "gemini",
+  "modelFallback": "gemini-3-flash-preview",
+  "modelsUsed": [
+    "gemini-3.8-flash"
+  ],
+  "summary": {
+    "passed": 5,
+    "total": 5,
+    "passRate": 1,
+    "byCategory": {
+      "reliability": {
+        "total": 5,
+        "passed": 5
+      }
+    }
+  },
+  "leaderboards": {
+    "byCategory": {
+      "reliability": {
+        "total": 5,
+        "passed": 5
+      }
+    },
+    "speed": {
+      "tasks": 0,
+      "medianMs": null,
+      "p95Ms": null,
+      "totalMs": 0
+    },
+    "efficiency": {
+      "model": "gemini-3.8-flash",
+      "provider": "gemini",
+      "tasksPassed": 5,
+      "tasksTotal": 5,
+      "totalCostUsd": 0,
+      "costPerCompletedTaskUsd": 0,
+      "scorePerDollar": null,
+      "scorePerDollarNote": "local run: $0.00 spent — score-per-$ is not finite; use cost per completed task ($0.00)",
+      "peakMemoryMb": 0.5,
+      "scorePerGb": 10240
+    }
+  },
+  "degradation": null,
+  "tasks": [
+    {
+      "id": "rel-01",
+      "category": "reliability",
+      "name": "Reliability: checkpoint + rollback",
+      "mode": "system",
+      "pass": true,
+      "ms": 23.57,
+      "steps": 4,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": 0.21,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "checkpoint + corrupt + rollback restored the original"
+        }
+      ]
+    },
+    {
+      "id": "rel-02",
+      "category": "reliability",
+      "name": "Reliability: 8-step goal completion",
+      "mode": "system",
+      "pass": true,
+      "ms": 23.93,
+      "steps": 8,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": 0.33,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "8/8 scripted steps completed"
+        }
+      ]
+    },
+    {
+      "id": "rel-03",
+      "category": "reliability",
+      "name": "Reliability: idempotent rerun",
+      "mode": "system",
+      "pass": true,
+      "ms": 1.35,
+      "steps": 4,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": 0.08,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "two runs byte-identical, no drift"
+        }
+      ]
+    },
+    {
+      "id": "rel-04",
+      "category": "reliability",
+      "name": "Reliability: cost per completed task",
+      "mode": "system",
+      "pass": true,
+      "ms": 1.31,
+      "steps": 5,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": 0.1,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "5/5 tasks completed at $0.00 ($0.00 per completed task, local run)"
+        }
+      ]
+    },
+    {
+      "id": "rel-05",
+      "category": "reliability",
+      "name": "Reliability: memory continuity across sessions",
+      "mode": "system",
+      "pass": true,
+      "ms": 0.83,
+      "steps": 2,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": 0.5,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "fact written in session 1, recalled in a fresh session 2"
+        }
+      ]
+    }
+  ]
+}

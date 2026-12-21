@@ -1,0 +1,220 @@
+{
+  "benchmark": "devdeck-bench",
+  "version": "1.0.0",
+  "harness": "devdeck-bench 1.0.2",
+  "devdeckVersion": "1.8.0",
+  "date": "2026-12-18",
+  "mode": "real",
+  "planMode": true,
+  "selection": {
+    "category": "generality",
+    "offset": 4,
+    "limit": 2
+  },
+  "model": "gemini-3.8-flash",
+  "provider": "gemini",
+  "modelFallback": "gemini-3-flash-preview",
+  "modelsUsed": [
+    "gemini-3.8-flash",
+    "gemini-3-flash-preview"
+  ],
+  "summary": {
+    "passed": 2,
+    "total": 2,
+    "passRate": 1,
+    "byCategory": {
+      "generality": {
+        "total": 2,
+        "passed": 2
+      }
+    }
+  },
+  "leaderboards": {
+    "byCategory": {
+      "generality": {
+        "total": 2,
+        "passed": 2
+      }
+    },
+    "speed": {
+      "tasks": 0,
+      "medianMs": null,
+      "p95Ms": null,
+      "totalMs": 0
+    },
+    "efficiency": {
+      "model": "gemini-3.8-flash",
+      "provider": "gemini",
+      "tasksPassed": 2,
+      "tasksTotal": 2,
+      "totalCostUsd": 0,
+      "costPerCompletedTaskUsd": 0,
+      "scorePerDollar": null,
+      "scorePerDollarNote": "local run: $0.00 spent — score-per-$ is not finite; use cost per completed task ($0.00)",
+      "peakMemoryMb": 2.92,
+      "scorePerGb": 701.37
+    }
+  },
+  "degradation": null,
+  "tasks": [
+    {
+      "id": "gen-05",
+      "category": "generality",
+      "name": "Multi-format conversion",
+      "mode": "agent",
+      "pass": true,
+      "ms": 367482.78,
+      "steps": 5,
+      "modelCalls": 6,
+      "promptTokens": 4837,
+      "completionTokens": 229,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": {
+        "steps": [
+          {
+            "tool": "read-file",
+            "purpose": "Read the source JSON data to understand its structure and content.",
+            "deliverable": "data.json content"
+          }
+        ]
+      },
+      "planError": null,
+      "planVerified": {
+        "allOk": true,
+        "failures": [],
+        "verified": [
+          {
+            "step": {
+              "tool": "read-file",
+              "purpose": "Read the source JSON data to understand its structure and content.",
+              "deliverable": "data.json content"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          }
+        ]
+      },
+      "planRetryUsed": false,
+      "peakMemoryMb": 2.92,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 4 checks passed",
+      "checks": [
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "data.csv contains \"alice\""
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "data.csv contains \"90\""
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "table.md contains \"alice\""
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "table.md contains \"bob\""
+        }
+      ]
+    },
+    {
+      "id": "gen-06",
+      "category": "generality",
+      "name": "Research decision with reasons",
+      "mode": "agent",
+      "pass": true,
+      "ms": 617840.51,
+      "steps": 7,
+      "modelCalls": 8,
+      "promptTokens": 10558,
+      "completionTokens": 359,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": {
+        "steps": [
+          {
+            "tool": "read-file",
+            "purpose": "Read and analyze the first option document in options/",
+            "deliverable": "Summary of option 1 details and trade-offs"
+          },
+          {
+            "tool": "read-file",
+            "purpose": "Read and analyze the second option document in options/",
+            "deliverable": "Summary of option 2 details and trade-offs"
+          },
+          {
+            "tool": "write-file",
+            "purpose": "Write decision.md choosing an option with justification and citing the source document",
+            "deliverable": "decision.md"
+          }
+        ]
+      },
+      "planError": null,
+      "planVerified": {
+        "allOk": true,
+        "failures": [],
+        "verified": [
+          {
+            "step": {
+              "tool": "read-file",
+              "purpose": "Read and analyze the first option document in options/",
+              "deliverable": "Summary of option 1 details and trade-offs"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "read-file",
+              "purpose": "Read and analyze the second option document in options/",
+              "deliverable": "Summary of option 2 details and trade-offs"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Write decision.md choosing an option with justification and citing the source document",
+              "deliverable": "decision.md"
+            },
+            "detail": "exists (278 bytes)",
+            "skipped": false
+          }
+        ]
+      },
+      "planRetryUsed": false,
+      "peakMemoryMb": -0.65,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 3 checks passed",
+      "checks": [
+        {
+          "checker": "file-matches",
+          "pass": true,
+          "detail": "decision.md matches /Option [AB]/"
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "decision.md contains \"because\""
+        },
+        {
+          "checker": "file-matches",
+          "pass": true,
+          "detail": "decision.md matches /option-[ab]\\.md/"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "devdeckVersion": "1.5.0",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals raw-model control (same model, same schemas, same scoring; NO DevDeck prompt, pipeline, or executor)",
+  "control": "raw-model: neutral prompt, no DevDeck layer; single-turn tasks only (multi-turn/memory/web_search skipped, not failed)",
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "ollama",
+    "id": "qwen2.5:3b-instruct",
+    "baseUrl": "http://127.0.0.1:11434/v1"
+  },
+  "date": "2026-11-30",
+  "label": "bfcl40-1.5.0-raw-simple",
+  "categories": "simple_,multiple,parallel",
+  "compressSchemas": null,
+  "stripBoilerplate": null,
+  "multiTurnNudge": null,
+  "multiTurnRepPrompt": null,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 4,
+  "total": 12,
+  "passed": 9,
+  "skipped": 0,
+  "failed": 3,
+  "score": "9/12 (0 skipped)",
+  "totalPromptTokens": 11853,
+  "totalCompletionTokens": 1237,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "multiple_0",
+      "pass": false,
+      "ms": 106370.8,
+      "detail": "called triangle_properties.get with wrong args: {\"side1\":5,\"side2\":4,\"side3\":3,\"get_area\":true,\"get_perimeter\":true,\"get_angles\":true} (expected {\"side1\":5,\"side2\":4,\"side3\":3,\"get_area\":\"\",\"get_perimeter\":\"\",\"get_angles\":\"\"})",
+      "modelCalls": 4,
+      "promptTokens": 3074,
+      "completionTokens": 350,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "triangle_properties.get",
+          "ok": true
+        },
+        {
+          "tool": "triangle_properties.get",
+          "ok": true
+        },
+        {
+          "tool": "triangle_properties.get",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_0",
+      "pass": true,
+      "ms": 31519.7,
+      "detail": "called spotify.play with correct args",
+      "modelCalls": 2,
+      "promptTokens": 669,
+      "completionTokens": 108,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "spotify.play",
+          "ok": true
+        },
+        {
+          "tool": "spotify.play",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_multiple_0",
+      "pass": true,
+      "ms": 42367.9,
+      "detail": "called math_toolkit.sum_of_multiples with correct args",
+      "modelCalls": 2,
+      "promptTokens": 971,
+      "completionTokens": 128,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math_toolkit.sum_of_multiples",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.product_of_primes",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_java_0",
+      "pass": true,
+      "ms": 19998.4,
+      "detail": "called GeometryPresentation.createPresentation with correct args",
+      "modelCalls": 2,
+      "promptTokens": 650,
+      "completionTokens": 52,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "GeometryPresentation.createPresentation",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_javascript_0",
+      "pass": true,
+      "ms": 20589.7,
+      "detail": "called validateUserInput with correct args",
+      "modelCalls": 2,
+      "promptTokens": 660,
+      "completionTokens": 49,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "validateUserInput",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_python_0",
+      "pass": false,
+      "ms": 24814.1,
+      "detail": "called calculate_triangle_area with wrong args: {\"base\":10,\"height\":5} (expected {\"base\":10,\"height\":5,\"unit\":\"units\"})",
+      "modelCalls": 2,
+      "promptTokens": 642,
+      "completionTokens": 57,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "calculate_triangle_area",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multiple_1",
+      "pass": true,
+      "ms": 36294,
+      "detail": "called math.triangle_area_heron with correct args",
+      "modelCalls": 2,
+      "promptTokens": 1167,
+      "completionTokens": 64,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math.triangle_area_heron",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_1",
+      "pass": true,
+      "ms": 55449.8,
+      "detail": "called calculate_em_force with correct args",
+      "modelCalls": 2,
+      "promptTokens": 882,
+      "completionTokens": 183,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "calculate_em_force",
+          "ok": true
+        },
+        {
+          "tool": "calculate_em_force",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_multiple_1",
+      "pass": true,
+      "ms": 36306.7,
+      "detail": "called area_rectangle.calculate with correct args",
+      "modelCalls": 2,
+      "promptTokens": 1042,
+      "completionTokens": 84,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "area_rectangle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_circle.calculate",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_java_1",
+      "pass": false,
+      "ms": 29192.1,
+      "detail": "called SQLCompletionAnalyzer.makeProposalsFromObject with wrong args: {\"object\":\"Customers\",\"useShortName\":true,\"params\":{\"limit\":50,\"schemaFilter\":\"public\"}} (expected {\"object\":\"Customers\",\"useShortName\":true,\"params\":{\"limit\":[50],\"schemaFilter\":[\"public\"]}})",
+      "modelCalls": 2,
+      "promptTokens": 769,
+      "completionTokens": 70,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "SQLCompletionAnalyzer.makeProposalsFromObject",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_javascript_1",
+      "pass": true,
+      "ms": 27273.9,
+      "detail": "called getActiveDataEntries with correct args",
+      "modelCalls": 2,
+      "promptTokens": 824,
+      "completionTokens": 59,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "getActiveDataEntries",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_python_1",
+      "pass": true,
+      "ms": 16118.6,
+      "detail": "called math.factorial with correct args",
+      "modelCalls": 2,
+      "promptTokens": 503,
+      "completionTokens": 33,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math.factorial",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

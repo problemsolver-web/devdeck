@@ -1,0 +1,298 @@
+{
+  "devdeckVersion": "1.8.0",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals (DevDeck agent loop over DevDeck tool pipeline)",
+  "control": null,
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "gemini",
+    "id": "gemini-3.8-flash",
+    "baseUrl": "https://generativelanguage.googleapis.com/v1beta"
+  },
+  "modelFallback": "gemini-3-flash-preview",
+  "modelsUsed": [
+    "gemini-3.8-flash",
+    "gemini-3-flash-preview"
+  ],
+  "date": "2026-12-06",
+  "label": "1.5.0-gemini-simple",
+  "categories": "simple_,multiple,parallel",
+  "compressSchemas": false,
+  "stripBoilerplate": false,
+  "multiTurnNudge": false,
+  "multiTurnRepPrompt": false,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 4,
+  "total": 12,
+  "passed": 8,
+  "skipped": 0,
+  "failed": 4,
+  "score": "8/12 (0 skipped)",
+  "totalPromptTokens": 12028,
+  "totalCompletionTokens": 1385,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "multiple_0",
+      "pass": false,
+      "ms": 70757.2,
+      "detail": "called triangle_properties.get with wrong args: {\"side2\":4,\"side1\":5,\"side3\":3} (expected {\"side1\":5,\"side2\":4,\"side3\":3,\"get_area\":\"\",\"get_perimeter\":\"\",\"get_angles\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 1272,
+      "completionTokens": 337,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "triangle_properties.get",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_0",
+      "pass": true,
+      "ms": 68374.5,
+      "detail": "called spotify.play with correct args",
+      "modelCalls": 2,
+      "promptTokens": 684,
+      "completionTokens": 65,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "spotify.play",
+          "ok": true
+        },
+        {
+          "tool": "spotify.play",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_multiple_0",
+      "pass": true,
+      "ms": 122365.9,
+      "detail": "called math_toolkit.sum_of_multiples with correct args",
+      "modelCalls": 2,
+      "promptTokens": 1058,
+      "completionTokens": 201,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math_toolkit.sum_of_multiples",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.product_of_primes",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_java_0",
+      "pass": true,
+      "ms": 128091.8,
+      "detail": "called GeometryPresentation.createPresentation with correct args",
+      "modelCalls": 2,
+      "promptTokens": 689,
+      "completionTokens": 48,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "GeometryPresentation.createPresentation",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_javascript_0",
+      "pass": true,
+      "ms": 173802.9,
+      "detail": "called validateUserInput with correct args",
+      "modelCalls": 2,
+      "promptTokens": 659,
+      "completionTokens": 50,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "validateUserInput",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_python_0",
+      "pass": false,
+      "ms": 185931,
+      "detail": "called calculate_triangle_area with wrong args: {\"base\":10,\"height\":5} (expected {\"base\":10,\"height\":5,\"unit\":\"units\"})",
+      "modelCalls": 2,
+      "promptTokens": 604,
+      "completionTokens": 48,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview",
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "calculate_triangle_area",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multiple_1",
+      "pass": true,
+      "ms": 205655.4,
+      "detail": "called math.triangle_area_heron with correct args",
+      "modelCalls": 2,
+      "promptTokens": 1145,
+      "completionTokens": 46,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math.triangle_area_heron",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_1",
+      "pass": true,
+      "ms": 215691.8,
+      "detail": "called calculate_em_force with correct args",
+      "modelCalls": 2,
+      "promptTokens": 910,
+      "completionTokens": 224,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "calculate_em_force",
+          "ok": true
+        },
+        {
+          "tool": "calculate_em_force",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_multiple_1",
+      "pass": true,
+      "ms": 87649.4,
+      "detail": "called area_rectangle.calculate with correct args",
+      "modelCalls": 2,
+      "promptTokens": 984,
+      "completionTokens": 54,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash",
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "area_rectangle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_circle.calculate",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_java_1",
+      "pass": false,
+      "ms": 161372.7,
+      "detail": "called SQLCompletionAnalyzer.makeProposalsFromObject with wrong args: {\"object\":\"Customers\",\"params\":{\"limit\":\"50\",\"schemaFilter\":\"public\"},\"useShortName\":true} (expected {\"object\":\"Customers\",\"useShortName\":true,\"params\":{\"limit\":[50],\"schemaFilter\":[\"public\"]}})",
+      "modelCalls": 2,
+      "promptTokens": 2757,
+      "completionTokens": 240,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash",
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "SQLCompletionAnalyzer.makeProposalsFromObject",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_javascript_1",
+      "pass": false,
+      "ms": 25042.9,
+      "detail": "called getActiveDataEntries with wrong args: {\"listElement\":\"listElement\"} (expected {\"listElement\":\"listElement\",\"attribute\":\"data-active\",\"value\":true})",
+      "modelCalls": 2,
+      "promptTokens": 830,
+      "completionTokens": 51,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "getActiveDataEntries",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_python_1",
+      "pass": true,
+      "ms": 151800.6,
+      "detail": "called math.factorial with correct args",
+      "modelCalls": 2,
+      "promptTokens": 436,
+      "completionTokens": 21,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math.factorial",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

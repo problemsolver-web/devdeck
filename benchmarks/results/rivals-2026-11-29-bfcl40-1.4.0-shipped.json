@@ -1,0 +1,925 @@
+{
+  "devdeckVersion": "1.4.0",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals (DevDeck agent loop over DevDeck tool pipeline)",
+  "control": null,
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "ollama",
+    "id": "qwen2.5:3b-instruct",
+    "baseUrl": "http://127.0.0.1:11434/v1"
+  },
+  "date": "2026-11-29",
+  "label": "bfcl40-1.4.0-shipped",
+  "categories": null,
+  "compressSchemas": false,
+  "stripBoilerplate": false,
+  "multiTurnNudge": false,
+  "multiTurnRepPrompt": false,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 4,
+  "total": 40,
+  "passed": 15,
+  "skipped": 2,
+  "failed": 23,
+  "score": "15/38 (2 skipped)",
+  "totalPromptTokens": 442097,
+  "totalCompletionTokens": 6417,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "irrelevance_0",
+      "pass": true,
+      "ms": 34164.2,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 312,
+      "completionTokens": 16,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_irrelevance_0-0-0",
+      "pass": true,
+      "ms": 51571,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 954,
+      "completionTokens": 28,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_multiple_0-0-0",
+      "pass": false,
+      "ms": 93435.1,
+      "detail": "agent error: repeat-call circuit breaker tripped: ChaDri.change_drink called 3 times with identical arguments",
+      "modelCalls": 4,
+      "promptTokens": 3926,
+      "completionTokens": 232,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_0-0-0",
+      "pass": false,
+      "ms": 30181,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"上海, China\",\"unit\":\"celsius\"} (expected {\"location\":\"Beijing, China\",\"unit\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 863,
+      "completionTokens": 87,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_multiple_0-0-0",
+      "pass": false,
+      "ms": 84811.9,
+      "detail": "agent error: repeat-call circuit breaker tripped: ChaFod called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 2977,
+      "completionTokens": 280,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaFod",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_relevance_0-0-0",
+      "pass": null,
+      "skipped": true,
+      "ms": 0,
+      "detail": "skipped: live_relevance has no bundled ground truth (no possible_answer/BFCL_v4_live_relevance.json); grade with the official `bfcl evaluate`",
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": null,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_simple_0-0-0",
+      "pass": true,
+      "ms": 33502.8,
+      "detail": "called get_user_info with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1264,
+      "completionTokens": 89,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_user_info",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "memory_0-customer-0",
+      "pass": true,
+      "ms": 485167.5,
+      "detail": "final answer contains acceptable answer \"Michael\"",
+      "modelCalls": 1,
+      "promptTokens": 8090,
+      "completionTokens": 2,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "multi_turn_base_0",
+      "pass": false,
+      "ms": 542626.6,
+      "detail": "turn 0: model made 2 call(s), expected 3 (cd, mkdir, mv); turn 1: model made 1 call(s), expected 2 (cd, grep); turn 2: matched 1 call(s); turn 3: model made 2 call(s), expected 4 (cd, mv, cd, diff)",
+      "modelCalls": 8,
+      "promptTokens": 49131,
+      "completionTokens": 292,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_long_context_0",
+      "pass": false,
+      "ms": 195588.4,
+      "detail": "turn 0: model made 2 call(s), expected 3 (cd, mkdir, mv); turn 1: model made 1 call(s), expected 2 (cd, grep); turn 2: matched 1 call(s); turn 3: model made 2 call(s), expected 4 (cd, mv, cd, diff)",
+      "modelCalls": 8,
+      "promptTokens": 49131,
+      "completionTokens": 292,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_miss_func_0",
+      "pass": false,
+      "ms": 409591,
+      "detail": "turn 0: model made 2 call(s), expected 3 (cd, mkdir, mv); turn 1: model made 1 call(s), expected 2 (cd, grep); turn 2: correctly made no call; turn 3: matched 1 call(s); turn 4: model made 2 call(s), expected 4 (cd, mv, cd, diff)",
+      "modelCalls": 9,
+      "promptTokens": 55103,
+      "completionTokens": 294,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_miss_param_0",
+      "pass": false,
+      "ms": 236984.4,
+      "detail": "turn 0: model made 2 call(s), expected 3 (cd, mkdir, mv); turn 1: model made 1 call(s), expected 2 (cd, grep); turn 2: matched 1 call(s); turn 3: expected no call, model called mv, mv, diff; turn 4: model made 3 call(s), expected 4 (cd, mv, cd, diff)",
+      "modelCalls": 10,
+      "promptTokens": 62312,
+      "completionTokens": 472,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "diff",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "diff",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multiple_0",
+      "pass": false,
+      "ms": 80695.2,
+      "detail": "agent error: repeat-call circuit breaker tripped: triangle_properties.get called 3 times with identical arguments",
+      "modelCalls": 4,
+      "promptTokens": 3178,
+      "completionTokens": 201,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "triangle_properties.get",
+          "ok": true
+        },
+        {
+          "tool": "triangle_properties.get",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_0",
+      "pass": true,
+      "ms": 30969.2,
+      "detail": "called spotify.play with correct args",
+      "modelCalls": 2,
+      "promptTokens": 789,
+      "completionTokens": 89,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "spotify.play",
+          "ok": true
+        },
+        {
+          "tool": "spotify.play",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_multiple_0",
+      "pass": false,
+      "ms": 109615.1,
+      "detail": "agent error: repeat-call circuit breaker tripped: math_toolkit.sum_of_multiples called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 1921,
+      "completionTokens": 216,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math_toolkit.sum_of_multiples",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.product_of_primes",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_java_0",
+      "pass": true,
+      "ms": 39625,
+      "detail": "called GeometryPresentation.createPresentation with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1268,
+      "completionTokens": 86,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "GeometryPresentation.createPresentation",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_javascript_0",
+      "pass": true,
+      "ms": 35907.3,
+      "detail": "called validateUserInput with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1282,
+      "completionTokens": 96,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "validateUserInput",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_python_0",
+      "pass": false,
+      "ms": 36922.2,
+      "detail": "agent error: repeat-call circuit breaker tripped: calculate_triangle_area called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 1252,
+      "completionTokens": 84,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "calculate_triangle_area",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "web_search_0",
+      "pass": false,
+      "ms": 404184.3,
+      "detail": "final answer \"From the search results, we can see that Bernard Arnault is the richest billionaire in France as of 2025. Bernard Arnaul\" contains none of: \"Zhang Yiming\"",
+      "modelCalls": 5,
+      "promptTokens": 11940,
+      "completionTokens": 614,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "search_engine_query",
+          "ok": true
+        },
+        {
+          "tool": "fetch_url_content",
+          "ok": false
+        },
+        {
+          "tool": "fetch_url_content",
+          "ok": false
+        },
+        {
+          "tool": "search_engine_query",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "irrelevance_1",
+      "pass": true,
+      "ms": 13003.2,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 327,
+      "completionTokens": 12,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_irrelevance_1-0-1",
+      "pass": true,
+      "ms": 47825.3,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 988,
+      "completionTokens": 38,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_multiple_1-0-1",
+      "pass": false,
+      "ms": 125975.5,
+      "detail": "agent error: max steps (6) reached without a final answer",
+      "modelCalls": 6,
+      "promptTokens": 6572,
+      "completionTokens": 451,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_1-0-1",
+      "pass": false,
+      "ms": 25678.8,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"San Francisco, CA\",\"unit\":\"fahrenheit\"} (expected {\"location\":\"Boston, MA\",\"unit\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 876,
+      "completionTokens": 84,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_multiple_1-1-0",
+      "pass": false,
+      "ms": 56905.4,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"北京市, China\",\"unit\":\"metric\"} (expected {\"location\":\"Guangzhou, China\",\"unit\":\"metric\"})",
+      "modelCalls": 2,
+      "promptTokens": 1975,
+      "completionTokens": 102,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_relevance_1-1-0",
+      "pass": null,
+      "skipped": true,
+      "ms": 0,
+      "detail": "skipped: live_relevance has no bundled ground truth (no possible_answer/BFCL_v4_live_relevance.json); grade with the official `bfcl evaluate`",
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": null,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_simple_1-1-0",
+      "pass": true,
+      "ms": 62670.8,
+      "detail": "called github_star with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1530,
+      "completionTokens": 189,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "github_star",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "memory_1-customer-1",
+      "pass": true,
+      "ms": 8825.5,
+      "detail": "final answer contains acceptable answer \"35\"",
+      "modelCalls": 1,
+      "promptTokens": 8089,
+      "completionTokens": 9,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "multi_turn_base_1",
+      "pass": false,
+      "ms": 301591.7,
+      "detail": "turn 0: matched 1 call(s); turn 1 call 0: model called mkdir {\"dir_name\":\"archive\"}, expected cd {\"folder\":\"workspace\"}; turn 1 call 1: model called mv {\"source\":\"log.txt\",\"destination\":\"archive/log.txt\"}, expected mv {\"source\":\"log.txt\",\"destination\":\"archive\"}; turn 2: model made 1 call(s), expected 2 (cd, grep); turn 3: model made 2 call(s), expected 1 (tail)",
+      "modelCalls": 9,
+      "promptTokens": 35400,
+      "completionTokens": 271,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "tail",
+          "ok": true
+        },
+        {
+          "tool": "cat",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_long_context_1",
+      "pass": false,
+      "ms": 121715.2,
+      "detail": "turn 0: matched 1 call(s); turn 1 call 0: model called mkdir {\"dir_name\":\"archive\"}, expected cd {\"folder\":\"workspace\"}; turn 1 call 1: model called mv {\"source\":\"log.txt\",\"destination\":\"archive/log.txt\"}, expected mv {\"source\":\"log.txt\",\"destination\":\"archive\"}; turn 2: model made 1 call(s), expected 2 (cd, grep); turn 3: model made 2 call(s), expected 1 (tail)",
+      "modelCalls": 9,
+      "promptTokens": 35400,
+      "completionTokens": 273,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "tail",
+          "ok": true
+        },
+        {
+          "tool": "cat",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_miss_func_1",
+      "pass": false,
+      "ms": 310300.9,
+      "detail": "turn 0: matched 1 call(s); turn 1: expected no call, model called mkdir, find, cd, rm, cd, cat; turn 2: model made 0 call(s), expected 2 (cd, mv); turn 3: model made 1 call(s), expected 2 (cd, grep); turn 4: matched 1 call(s)",
+      "modelCalls": 10,
+      "promptTokens": 39751,
+      "completionTokens": 372,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "find",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "rm",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "cat",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "tail",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_miss_param_1",
+      "pass": false,
+      "ms": 135691.1,
+      "detail": "turn 0: matched 1 call(s); turn 1 call 0: model called mkdir {\"dir_name\":\"archive\"}, expected cd {\"folder\":\"workspace\"}; turn 1 call 1: model called mv {\"source\":\"log.txt\",\"destination\":\"archive/log.txt\"}, expected mv {\"source\":\"log.txt\",\"destination\":\"archive\"}; turn 2: model made 1 call(s), expected 2 (cd, grep); turn 3: expected no call, model called tail, cat; turn 4: matched 1 call(s)",
+      "modelCalls": 11,
+      "promptTokens": 43732,
+      "completionTokens": 320,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "tail",
+          "ok": true
+        },
+        {
+          "tool": "cat",
+          "ok": true
+        },
+        {
+          "tool": "tail",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multiple_1",
+      "pass": false,
+      "ms": 54106.8,
+      "detail": "agent error: repeat-call circuit breaker tripped: math.triangle_area_heron called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 2059,
+      "completionTokens": 117,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math.triangle_area_heron",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_1",
+      "pass": false,
+      "ms": 65915.7,
+      "detail": "agent error: repeat-call circuit breaker tripped: calculate_em_force called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 1778,
+      "completionTokens": 213,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "calculate_em_force",
+          "ok": true
+        },
+        {
+          "tool": "calculate_em_force",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_multiple_1",
+      "pass": false,
+      "ms": 55406.6,
+      "detail": "agent error: repeat-call circuit breaker tripped: area_rectangle.calculate called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 1985,
+      "completionTokens": 147,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "area_rectangle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_circle.calculate",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_java_1",
+      "pass": false,
+      "ms": 46692.4,
+      "detail": "called SQLCompletionAnalyzer.makeProposalsFromObject with wrong args: {\"object\":\"Customers\",\"useShortName\":true,\"params\":{\"limit\":50,\"schemaFilter\":\"public\"}} (expected {\"object\":\"Customers\",\"useShortName\":true,\"params\":{\"limit\":[50],\"schemaFilter\":[\"public\"]}})",
+      "modelCalls": 3,
+      "promptTokens": 1482,
+      "completionTokens": 141,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "SQLCompletionAnalyzer.makeProposalsFromObject",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_javascript_1",
+      "pass": true,
+      "ms": 42560.5,
+      "detail": "called getActiveDataEntries with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1538,
+      "completionTokens": 92,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "getActiveDataEntries",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_python_1",
+      "pass": true,
+      "ms": 15671.4,
+      "detail": "called math.factorial with correct args",
+      "modelCalls": 2,
+      "promptTokens": 607,
+      "completionTokens": 33,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math.factorial",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "web_search_1",
+      "pass": false,
+      "ms": 41904.7,
+      "detail": "final answer \"None of the provided functions can be used to answer the question.\" contains none of: \"7\", \"seven\"",
+      "modelCalls": 1,
+      "promptTokens": 992,
+      "completionTokens": 14,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "irrelevance_2",
+      "pass": true,
+      "ms": 13780.5,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 343,
+      "completionTokens": 13,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_irrelevance_2-0-2",
+      "pass": true,
+      "ms": 12780.4,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 980,
+      "completionTokens": 56,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    }
+  ]
+}

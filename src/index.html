@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https: http:; font-src 'self';" />
+<title>DevDeck</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="dark">
+  <div id="app">
+    <!-- Custom title bar (frameless window) -->
+    <header id="titlebar">
+      <div class="titlebar-drag">
+        <img class="titlebar-mark" src="devdeck-mark.png" alt="" aria-hidden="true" />
+        <span class="titlebar-name">DevDeck</span>
+        <span class="titlebar-sub" id="titlebarMode">Demo mode</span>
+      </div>
+      <div class="titlebar-controls" id="titlebarControls">
+        <button id="btnMin" class="win-btn" title="Minimize" aria-label="Minimize">—</button>
+        <button id="btnMax" class="win-btn" title="Maximize / Restore" aria-label="Maximize or restore">▢</button>
+        <button id="btnClose" class="win-btn win-close" title="Close" aria-label="Close">✕</button>
+      </div>
+    </header>
+
+    <div id="layout">
+      <!-- Sidebar -->
+      <aside id="sidebar">
+        <div class="brand">
+          <img class="brand-mark" src="devdeck-mark.png" alt="DevDeck" />
+          <div class="brand-text">
+            <strong>DevDeck</strong>
+            <small>DevDeck Assistant — on this PC</small>
+          </div>
+          <button id="btnCollapse" class="icon-btn" title="Collapse sidebar" aria-label="Collapse sidebar">‹</button>
+        </div>
+
+        <button id="btnNewChat" class="btn-primary">＋ New chat <kbd>Ctrl N</kbd></button>
+
+        <div class="view-switch" role="tablist" aria-label="Views">
+          <button id="tabChat" class="view-tab active" role="tab" aria-selected="true">💬 Chat</button>
+          <button id="tabPc" class="view-tab" role="tab" aria-selected="false">🖥 Computer</button>
+          <button id="tabTools" class="view-tab" role="tab" aria-selected="false">🧰 Tools</button>
+          <button id="tabScreen" class="view-tab" role="tab" aria-selected="false">🖥️ Screen</button>
+          <button id="tabSkills" class="view-tab" role="tab" aria-selected="false">⚡ Skills</button>
+          <button id="tabBots" class="view-tab" role="tab" aria-selected="false">🤖 Bots</button>
+        </div>
+
+        <label class="search-box" id="searchBox">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="Search chats…  (Ctrl K)" autocomplete="off" />
+        </label>
+
+        <nav id="chatList" aria-label="Chat history"></nav>
+
+        <div class="sidebar-footer">
+          <div class="mode-pill" id="modePill">
+            <span class="mode-dot"></span><span id="modeText">Demo mode</span>
+          </div>
+          <div class="mode-pill" id="costPill" title="Cost meter — estimated tokens and spend for this session">
+            <span class="mode-dot"></span><span id="costText">Cost: $0.00 · 0 tokens</span>
+          </div>
+          <div class="mode-pill" id="bridgePill" title="DevDeck Bridge — localhost only">
+            <span class="mode-dot"></span><span id="bridgeText">Bridge: starting…</span>
+          </div>
+          <button id="btnMemory" class="btn-ghost">🧠 Memory</button>
+          <button id="btnBridgeSettings" class="btn-ghost">🌉 Bridge &amp; Pairing</button>
+          <button id="btnSettings" class="btn-ghost">⚙ Settings</button>
+          <p class="sidebar-note">Chats are stored locally on this PC.</p>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main id="main">
+       <section id="chatView" class="view-pane">
+        <div id="emptyState" class="empty-state">
+          <img class="empty-mark" src="devdeck-mark.png" alt="DevDeck" />
+          <h1 id="emptyTitle">Deck.</h1>
+          <p class="empty-question">What should we build today?</p>
+          <p class="greeting-line" id="greetingLine"></p>
+          <div class="idea-card" id="ideaCard">
+            <span class="idea-label">Deck's idea of the day</span>
+            <span id="ideaText"></span>
+            <button id="btnIdeaTry" class="btn-ghost small" type="button">Try it</button>
+          </div>
+          <p>Ask DevDeck Assistant to draft, explain, plan, or debug — or just tell it to do something on this PC in plain words, like “create a folder on Desktop called Notes and make todo.txt inside it”.</p>
+          <div class="suggestions">
+            <button class="chip" data-prompt="create a folder on Desktop called DevDeck Notes and make a todo.txt inside it">🖥 Create a folder on Desktop called DevDeck Notes and make todo.txt inside it</button>
+            <button class="chip" data-prompt="Explain how Electron apps work, in plain English, with a short example.">Explain Electron in plain English</button>
+            <button class="chip" data-prompt="Give me a 5-step plan to build a simple to-do app for Windows.">Plan a to-do app</button>
+            <button class="chip" data-prompt="Write a short, friendly README outline for a project called DevDeck.">Draft a README outline</button>
+            <button class="chip" data-prompt="Help me debug this: my JavaScript function returns undefined instead of a number. What are the most likely causes?">Debug a JS function</button>
+          </div>
+          <p class="empty-hint" id="emptyHint">DevDeck Assistant runs locally in this app — it is not a remote chat. You’re in demo mode. Add an API key in Settings to chat with a real model.</p>
+        </div>
+
+        <div id="chatHeader" class="chat-header hidden">
+          <div>
+            <h2 id="chatTitle" title="Click to rename">New chat</h2>
+            <small id="chatMeta">0 messages</small>
+          </div>
+          <div class="chat-actions">
+            <button id="btnRename" class="icon-btn" title="Rename chat">✎</button>
+            <button id="btnClear" class="icon-btn" title="Clear this chat">🗑</button>
+            <button id="btnDelete" class="icon-btn danger" title="Delete chat">✕</button>
+          </div>
+        </div>
+
+        <div id="controlBanner" class="control-banner hidden" role="status">
+          <span id="controlBannerText">Deck is controlling an app.</span>
+          <button id="btnControlTakeover" class="btn-ghost small" type="button">⏸ Pause control — take over</button>
+        </div>
+
+        <section id="messages" aria-live="polite"></section>
+
+        <footer id="composerWrap">
+          <div class="composer-tools">
+            <button id="btnPlanMode" class="btn-ghost small" type="button" title="Plan mode: DevDeck shows a written plan and waits for approval before doing anything on your PC">📋 Plan mode: Off</button>
+            <button id="btnVoice" class="btn-ghost small" type="button" title="Dictate with your OS/browser speech input where available">🎤 Dictate</button>
+            <span class="muted small" id="planHint">Act mode: PC tasks ask once, then run.</span>
+          </div>
+          <div id="composer">
+            <textarea id="composerInput" rows="1" placeholder="Ask DevDeck Assistant… or tell it to do something on this PC  (Enter to send)" aria-label="Message DevDeck Assistant"></textarea>
+            <button id="btnSend" class="btn-send" title="Send" aria-label="Send message">➤</button>
+          </div>
+          <p class="composer-note">DevDeck can make mistakes. Check important information. <span id="composerMode">Demo mode — no API key set.</span></p>
+        </footer>
+       </section>
+
+       <!-- PC Control view -->
+       <section id="pcView" class="view-pane hidden">
+        <div class="pc-head">
+          <div>
+            <h1>Computer</h1>
+            <p class="muted">The same requests work right in Chat — that’s the main way to use DevDeck Assistant. This panel is the same engine, with quick actions and the Activity Log.</p>
+          </div>
+          <div class="pc-status" id="pcStatus">Checking PC…</div>
+        </div>
+
+        <div class="pc-grid">
+          <div class="pc-card">
+            <h2>Ask DevDeck to do something</h2>
+            <div class="pc-input-row">
+              <input id="pcInput" type="text" placeholder="e.g. create a folder on Desktop called DevDeck Notes and make a todo.txt inside it" autocomplete="off" />
+              <button id="btnRunPc" class="btn-primary">Run</button>
+            </div>
+            <div class="suggestions pc-examples">
+              <button class="chip pc-example" data-pc="create a folder on Desktop called DevDeck Notes">Create folder “DevDeck Notes”</button>
+              <button class="chip pc-example" data-pc="list files on Desktop">List Desktop files</button>
+              <button class="chip pc-example" data-pc="create a file called hello.txt on Desktop with the text Hello from DevDeck">Create hello.txt</button>
+              <button class="chip pc-example" data-pc="open Notepad">Open Notepad</button>
+            </div>
+            <p class="help">Try: “create a folder…”, “create a file…”, “list files on Desktop”, “open Calculator”, “run command dir”, “delete the file hello.txt on Desktop”.</p>
+            <div id="pcOutput" class="pc-output" aria-live="polite">No PC task run yet. Results will appear here — and in the Activity Log below.</div>
+          </div>
+
+          <div class="pc-card">
+            <h2>Quick actions</h2>
+            <div class="quick-grid">
+              <button class="btn-ghost" id="qaCreateFile">＋ Create file</button>
+              <button class="btn-ghost" id="qaCreateFolder">📁 Create folder</button>
+              <button class="btn-ghost" id="qaListDesktop">☰ List Desktop files</button>
+              <button class="btn-ghost" id="qaOpenNotepad">📝 Open Notepad</button>
+              <button class="btn-ghost" id="qaOpenCalc">🧮 Open Calculator</button>
+              <button class="btn-ghost" id="qaRunCommand">⌘ Run command…</button>
+            </div>
+            <h2 class="pc-subhead">This PC</h2>
+            <pre id="pcInfo" class="pc-info">Loading system info…</pre>
+            <h2 class="pc-subhead">Teach by showing — record a routine</h2>
+            <p class="help">Turn recording on, do PC tasks in Chat or here, then stop and name the routine. DevDeck saves the steps as a readable routine you can replay from Skills. It records only the PC actions you run in DevDeck — not your mouse or other apps.</p>
+            <div class="button-row">
+              <button id="btnRecordRoutine" class="btn-ghost" type="button">● Record routine</button>
+              <span class="muted small" id="recordStatus">Not recording.</span>
+            </div>
+            <h2 class="pc-subhead">Checkpoints — undo a change</h2>
+            <p class="help">DevDeck snapshots a file before it edits or deletes it. Restore one here, or from the Activity Log.</p>
+            <ul id="checkpointList" class="activity-log"><li class="muted">No checkpoints yet.</li></ul>
+            <button id="btnRefreshCheckpoints" class="btn-ghost small" type="button">Refresh checkpoints</button>
+            <h2 class="pc-subhead">Activity Log</h2>
+            <ul id="activityLog" class="activity-log"><li class="muted">No PC actions yet.</li></ul>
+            <button id="btnClearLog" class="btn-ghost small">Clear log</button>
+          </div>
+        </div>
+       </section>
+       <!-- Skills / routines view -->
+       <section id="skillsView" class="view-pane hidden">
+        <div class="pc-head">
+          <div>
+            <h1>Skills &amp; routines</h1>
+            <p class="muted">Plain-language routines you can inspect, pause, edit, and undo. Stored as readable files — no unvetted registry, no auto-install.</p>
+          </div>
+        </div>
+        <div class="pc-grid">
+          <div class="pc-card">
+            <h2>Your routines</h2>
+            <div id="routineList" class="allowed-list"><p class="muted">No routines yet. Record one from the Computer tab, or add a built-in skill.</p></div>
+            <h2 class="pc-subhead">Scheduled tasks</h2>
+            <p class="help">Runs while DevDeck is open (v2 local scheduler). Set a routine to run every N minutes or daily at a time.</p>
+            <div id="scheduleList" class="allowed-list"><p class="muted">No scheduled tasks yet.</p></div>
+          </div>
+          <div class="pc-card">
+            <h2>Built-in skills (curated)</h2>
+            <p class="help">Small, readable, signed-off by DevDeck — add one to your routines, then edit it.</p>
+            <div id="builtinSkills" class="allowed-list"></div>
+            <h2 class="pc-subhead">Add a routine by hand</h2>
+            <input id="newRoutineName" type="text" placeholder="Routine name, e.g. Morning briefing" />
+            <input id="newRoutineText" type="text" placeholder="Steps, one PC instruction per line" style="margin-top:8px" />
+            <div class="button-row" style="margin-top:8px">
+              <button id="btnAddRoutine" class="btn-primary" type="button">Add routine</button>
+            </div>
+            <p class="help">A routine is a list of the same plain-word PC instructions you type in Chat, e.g. “list files on Desktop”.</p>
+          </div>
+        </div>
+       </section>
+       <!-- Bots view — chief-of-staff roster, local configs only -->
+       <section id="botsView" class="view-pane hidden">
+        <div class="pc-head">
+          <div>
+            <h1>Bots — Deck's specialists</h1>
+            <p class="muted">Deck is the chief of staff — the one you talk to. These specialists work under Deck, each with its own job. Local configs only, no cloud computers. Every bot has the same allowed folders, approvals, and blocklist as Deck.</p>
+          </div>
+        </div>
+        <div class="pc-grid">
+          <div class="pc-card">
+            <h2>Specialist bots</h2>
+            <div id="botsList" class="allowed-list"><p class="muted">Loading bots…</p></div>
+            <p class="help">Tip: type <span class="mono">@Coder</span>, <span class="mono">@Researcher</span>, or <span class="mono">@Organizer</span> at the start of a chat message to send it to that bot. Deck will suggest a bot when one fits — it never switches without you.</p>
+          </div>
+          <div class="pc-card">
+            <h2>How it works</h2>
+            <p class="help">A bot is a config: a name, a job, and a system prompt. It does not get extra access — it cannot open apps Deck cannot open, write outside allowed folders, or skip approvals. If a bot's reply suggests a PC task, that task still asks you first, exactly like Deck's own tasks.</p>
+            <p class="help"><strong>Not included:</strong> cloud computers, extra subscriptions, or bots that message each other behind your back. If you want a new specialist, add one in <span class="mono">src/bots.js</span> and restart DevDeck — see docs/PERSONA.md.</p>
+          </div>
+        </div>
+       </section>
+       <!-- Tools view — v1.1: the 40+ tool registry -->
+       <section id="toolsView" class="view-pane hidden">
+        <div class="pc-head">
+          <div>
+            <h1>Tools</h1>
+            <p class="muted">Every tool Deck can run on this PC. Each one goes through the same checks as a chat PC task — allowed folders, blocklist, approvals, sandbox, Pause. Turn a tool off and Deck will refuse it. In Chat, type “list tools” or “tool: calculator {&quot;expression&quot;: &quot;2+2&quot;}”.</p>
+          </div>
+        </div>
+        <div class="pc-grid">
+          <div class="pc-card">
+            <div class="pc-input-row">
+              <input id="toolsSearchInput" type="search" placeholder="Search tools… e.g. git, file, web" autocomplete="off" />
+              <span class="muted small" id="toolsCount"></span>
+            </div>
+            <div id="toolsList" class="allowed-list"><p class="muted">Loading tools…</p></div>
+          </div>
+          <div class="pc-card">
+            <h2>Run a tool</h2>
+            <p class="help">Pick a tool, then give its arguments as JSON. High-risk tools show the approval dialog first, exactly like Chat PC tasks.</p>
+            <div class="field">
+              <label for="toolRunSelect">Tool</label>
+              <select id="toolRunSelect"></select>
+            </div>
+            <div class="field">
+              <label for="toolRunArgs">Arguments (JSON)</label>
+              <textarea id="toolRunArgs" rows="3" style="width:100%;background:var(--input);border:1px solid var(--border);border-radius:9px;padding:9px;color:var(--text)">{}</textarea>
+            </div>
+            <div class="button-row">
+              <button id="btnRunTool" class="btn-primary" type="button">Run tool</button>
+            </div>
+            <div id="toolsOutput" class="pc-output" aria-live="polite">No tool run yet.</div>
+          </div>
+        </div>
+       </section>
+       <!-- Screen view — v1.1: safe screen control, list + focus only -->
+       <section id="screenView" class="view-pane hidden">
+        <div class="pc-head">
+          <div>
+            <h1>Screen</h1>
+            <p class="muted">Open windows and screens on this PC — names only. DevDeck does not take screenshots and does not inject mouse or keyboard input (a deliberate safety limit; see README “Screen control”). Focusing works only for windows of allowed apps.</p>
+          </div>
+          <div class="button-row">
+            <button id="btnRefreshScreens" class="btn-primary" type="button">Refresh windows</button>
+          </div>
+        </div>
+        <div class="pc-grid">
+          <div class="pc-card">
+            <h2>Open windows &amp; screens</h2>
+            <div id="screenList" class="allowed-list"><p class="muted">No windows listed yet — click “Refresh windows”.</p></div>
+            <p class="help">Sensitive windows (password managers, banking) are never listed and never focused. If a window you expect is missing, it may be filtered for that reason.</p>
+          </div>
+          <div class="pc-card">
+            <h2>Deck is controlling…</h2>
+            <div id="screenFocusState" class="pc-output">Deck is not controlling any window right now.</div>
+            <p class="help">When Deck focuses a window, the control banner appears in Chat with a Pause button. Pausing hands the machine back to you immediately.</p>
+            <div class="button-row">
+              <button id="btnScreenPause" class="btn-ghost" type="button">⏸ Pause control</button>
+            </div>
+          </div>
+        </div>
+       </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Settings modal -->
+  <div id="settingsOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button id="btnCloseSettings" class="icon-btn" aria-label="Close settings">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="providerSelect">AI provider <span class="muted">(pluggable — see docs/PROVIDERS.md)</span></label>
+        <select id="providerSelect">
+          <option value="demo">Demo (built in, no key)</option>
+          <option value="openai">OpenAI-compatible (your own key)</option>
+          <option value="ollama">Ollama (local model, no key)</option>
+          <option value="gemini">Gemini (Google AI Studio key)</option>
+          <option value="custom">Custom (template — for developers)</option>
+        </select>
+        <p class="help">DevDeck does not include Muse AI — Muse has no public API for this. Pick the provider you have access to, or add your own in src/providers/.</p>
+      </div>
+
+      <div class="field">
+        <label for="routerModeSelect">Smart routing <span class="muted">(v1.1 — how Deck picks a model for each task)</span></label>
+        <select id="routerModeSelect">
+          <option value="auto">Auto (default) — private tasks stay local, simple chat uses the cheap model</option>
+          <option value="cheap">Cheap — always the cheapest available model</option>
+          <option value="strong">Strong — always your configured provider and model</option>
+          <option value="local">Local-first — always Ollama on this PC first</option>
+        </select>
+        <p class="help">Routing only reorders the providers you already configured — it never invents one. If the first provider fails, Deck falls back (OpenAI → Ollama → Demo) and says so in the chat. Private tasks (passwords, secrets, health, bank) are routed to Ollama on this PC so the text never leaves the machine.</p>
+        <div id="routerLabels" class="allowed-list"><p class="muted">Loading provider labels…</p></div>
+      </div>
+
+      <div class="field">
+        <label for="apiKeyInput">API key <span class="muted">(OpenAI-compatible)</span></label>
+        <div class="input-row">
+          <input id="apiKeyInput" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false" />
+          <button id="btnToggleKey" class="btn-ghost small" type="button">Show</button>
+        </div>
+        <p class="help">Stored only on this PC. Leave blank to stay in demo mode. Never share your key.</p>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="modelInput">Model</label>
+          <input id="modelInput" type="text" value="gpt-4o-mini" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label for="temperatureInput">Temperature: <span id="temperatureValue">0.7</span></label>
+          <input id="temperatureInput" type="range" min="0" max="2" step="0.1" value="0.7" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="baseUrlInput">API base URL</label>
+        <input id="baseUrlInput" type="text" value="https://api.openai.com/v1" spellcheck="false" />
+        <p class="help">Use the default for OpenAI, or point it at any OpenAI-compatible endpoint.</p>
+      </div>
+
+      <div class="field-row">
+        <label class="toggle-row">
+          <span>Demo mode</span>
+          <input id="demoToggle" type="checkbox" checked />
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Light theme</span>
+          <input id="themeToggle" type="checkbox" />
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+      </div>
+
+      <div class="field">
+        <label for="glassSelect">Glass effects <span class="muted">(frosted overlays — palette, dialogs, toasts)</span></label>
+        <select id="glassSelect">
+          <option value="off">Off — solid surfaces</option>
+          <option value="subtle">Subtle (default)</option>
+          <option value="frosted">Frosted — deeper blur</option>
+        </select>
+        <p class="help">Glass only frosts the palette, dialogs and toasts over busy content — never the chat itself. Off is fastest and kindest to battery. Your OS Reduce Transparency setting turns glass off automatically.</p>
+      </div>
+
+      <div class="field pc-access">
+        <label>PC Access <span class="muted">— what DevDeck may touch on this PC</span></label>
+        <div id="allowedFoldersList" class="allowed-list"><p class="muted">Loading allowed folders…</p></div>
+        <div class="input-row">
+          <input id="newFolderInput" type="text" placeholder="C:\Users\YourName\Projects" spellcheck="false" />
+          <button id="btnAddFolder" class="btn-ghost small" type="button">Add folder</button>
+          <button id="btnBrowseFolder" class="btn-ghost small" type="button">Browse…</button>
+        </div>
+        <p class="help">DevDeck can only list, read, write, create, or delete inside these folders. Default: Desktop and Documents.</p>
+        <div class="field">
+          <label for="sandboxModeSelect">Sandbox mode <span class="muted">(where PC work runs)</span></label>
+          <select id="sandboxModeSelect">
+            <option value="workspace">Workspace sandbox (default) — allowed folders only, on this PC</option>
+            <option value="windows-sandbox">Windows Sandbox (optional, manual) — refuses host commands until launched</option>
+            <option value="host">Host (no extra isolation) — same folders and approvals, you accept host execution</option>
+          </select>
+          <p class="help">Windows Sandbox mode: run <span class="mono">scripts\windows-sandbox.ps1</span> first. Until then DevDeck refuses to run commands in that mode rather than silently running them on the host. See docs/SECURITY.md §1/§10.</p>
+          <button id="btnSandboxLaunched" class="btn-ghost small" type="button">I launched Windows Sandbox</button>
+        </div>
+        <div class="field">
+          <label>Allowed apps <span class="muted">(apps Deck may open — banking, health, messaging, and password apps are never listed)</span></label>
+          <div id="allowedAppsList" class="allowed-list"><p class="muted">Loading allowed apps…</p></div>
+        </div>
+        <label class="toggle-row">
+          <span>Allow shell commands</span>
+          <input id="allowShellToggle" type="checkbox" checked />
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Always allow for this session <span class="muted">(skip the approval dialog until you restart DevDeck)</span></span>
+          <input id="alwaysAllowToggle" type="checkbox" />
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+        <p class="help"><strong>Always blocked:</strong> Windows, System32, SysWOW64, Program Files, and ProgramData — DevDeck refuses those even if you add them above. Deletes are never silent: they always ask first unless “Always allow for this session” is on, and every PC action is written to the Activity Log.</p>
+      </div>
+
+      <div class="field pc-access" id="bridgeSection">
+        <label>Bridge &amp; Pairing <span class="muted">— DevDeck Pairing Service (our own, local)</span></label>
+        <p class="help">DevDeck runs a bridge on <strong>http://127.0.0.1:49200</strong> (localhost only, never the internet). The built-in DevDeck Assistant uses this same bridge. A paired client can use it too — but only with the token below, and only if you turn remote commands on.</p>
+        <div class="bridge-status" id="bridgeStatus">Loading bridge status…</div>
+        <div class="pairing-box">
+          <div><small class="muted">Device ID</small><div class="mono" id="deviceIdText">—</div></div>
+          <div><small class="muted">Pairing code (6 digits — share this once to pair a client)</small><div class="pairing-code" id="pairingCodeText">— — —</div></div>
+          <div><small class="muted">Bridge token</small><div class="mono" id="tokenMaskedText">—</div></div>
+        </div>
+        <div class="button-row">
+          <button id="btnCopyCode" class="btn-ghost small" type="button">Copy pairing code</button>
+          <button id="btnCopyToken" class="btn-ghost small" type="button">Copy token</button>
+          <button id="btnRotateCode" class="btn-ghost small" type="button">Rotate code</button>
+          <button id="btnRotateToken" class="btn-ghost small" type="button">Rotate token</button>
+          <button id="btnRevokePairing" class="btn-ghost small danger-text" type="button">Revoke pairing</button>
+        </div>
+        <p class="help">Pairing: a client sends the 6-digit code once to <span class="mono">POST /api/pair</span> and gets the token. The code is then rotated automatically. Rotating the token signs out every paired client. Revoking does both.</p>
+        <label class="toggle-row">
+          <span>Allow remote commands <span class="muted">(paired clients, default OFF)</span></span>
+          <input id="allowRemoteToggle" type="checkbox" />
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Auto-approve from paired agent <span class="muted">(skip the approval prompt for paired clients)</span></span>
+          <input id="autoApproveToggle" type="checkbox" />
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+        <p class="help"><strong>Allowed origins:</strong> 127.0.0.1 only (localhost). The bridge never listens on 0.0.0.0 or your network. Destructive bridge commands still ask you in DevDeck unless auto-approve is on.</p>
+        <div id="pairedClientsList" class="allowed-list"><p class="muted">No paired clients yet.</p></div>
+        <h3 class="pc-subhead">Bridge activity</h3>
+        <ul id="bridgeLog" class="activity-log"><li class="muted">No bridge commands yet.</li></ul>
+        <button id="btnClearBridgeLog" class="btn-ghost small" type="button">Clear bridge log</button>
+      </div>
+
+      <div class="field pc-access">
+        <label>Cost meter &amp; spend cap <span class="muted">— estimated, not a bill</span></label>
+        <p class="help">DevDeck estimates tokens at ~4 characters per token and prices them at the rate you set below (edit the rate to match your provider — check your provider's pricing page). Demo and Ollama cost $0. When spend reaches the cap, DevDeck stops the agent and asks you to raise the cap.</p>
+        <div class="field-row">
+          <div class="field">
+            <label for="spendCapInput">Spend cap ($ per session)</label>
+            <input id="spendCapInput" type="number" min="0" step="0.5" value="5" />
+          </div>
+          <div class="field">
+            <label for="priceInput">Price ($ per 1,000 tokens)</label>
+            <input id="priceInput" type="number" min="0" step="0.0005" value="0.002" />
+          </div>
+        </div>
+        <div id="costBreakdown" class="allowed-list"><p class="muted">No spend yet this session.</p></div>
+        <button id="btnResetCost" class="btn-ghost small" type="button">Reset session cost</button>
+      </div>
+
+      <div class="field pc-access">
+        <label>Per-category approvals <span class="muted">— default-deny</span></label>
+        <p class="help">“Allow” runs without asking, “Ask” shows the approval dialog, “Deny” is blocked in the main process and cannot be bypassed by a bridge client or routine. Defaults: Read Allow, Edit Ask, Run Ask, Network Deny, App control Ask. Never Full-access by default.</p>
+        <div id="approvalRows"></div>
+        <div class="button-row">
+          <button id="btnRevokeAll" class="btn-ghost small danger-text" type="button">Revoke all “Always allow” rules</button>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label for="hotkeyInput">Global hotkey (quick overlay)</label>
+          <input id="hotkeyInput" type="text" value="CommandOrControl+Alt+Space" spellcheck="false" />
+          <p class="help">Default Ctrl+Alt+Space (Cmd+Alt+Space on Mac). Press it anywhere to open DevDeck's quick-entry window. Takes effect after Save.</p>
+        </div>
+      </div>
+
+      <div class="field pc-access" id="mcpSection">
+        <label>MCP servers <span class="muted">— basic client config (v2)</span></label>
+        <p class="help">Add a local MCP server by command + arguments. DevDeck v2 stores the config and can test that the command starts — full MCP protocol support is a roadmap item, see docs/MCP.md. Never add a remote server you have not vetted; DevDeck never auto-installs one.</p>
+        <div id="mcpList" class="allowed-list"><p class="muted">No MCP servers configured.</p></div>
+        <div id="mcpToolsList" class="allowed-list"><p class="muted">No MCP tools listed yet — add a server, then click “List tools” on it.</p></div>
+        <div class="input-row">
+          <input id="mcpNameInput" type="text" placeholder="Name, e.g. local-files" />
+          <input id="mcpCmdInput" type="text" placeholder="Command, e.g. npx" />
+        </div>
+        <div class="input-row" style="margin-top:8px">
+          <input id="mcpArgsInput" type="text" placeholder="Args, space-separated, e.g. -y @modelcontextprotocol/server-filesystem" />
+          <button id="btnAddMcp" class="btn-ghost small" type="button">Add server</button>
+        </div>
+      </div>
+
+      <div class="field pc-access" id="personaSection">
+        <label>Persona — Deck <span class="muted">— how Deck talks and feels (see docs/PERSONA.md)</span></label>
+        <div class="field-row">
+          <div class="field">
+            <label for="personaNameInput">Assistant name</label>
+            <input id="personaNameInput" type="text" value="Deck" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="personaVibeSelect">Vibe</label>
+            <select id="personaVibeSelect">
+              <option value="warm">Warm — steady and kind</option>
+              <option value="sharp">Sharp — crisp and direct</option>
+              <option value="playful">Playful — a little cheeky</option>
+              <option value="calm">Calm — slow and steady</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="personaEmojiSelect">Emoji</label>
+            <select id="personaEmojiSelect">
+              <option value="subtle">Subtle — at most one, when it fits</option>
+              <option value="lots">Lots — expressive</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="personaGreetingSelect">Greeting style</label>
+            <select id="personaGreetingSelect">
+              <option value="time-aware">Time-aware — "Good evening…"</option>
+              <option value="simple">Simple — "Hey."</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="personaCelebrationsSelect">Celebrations</label>
+            <select id="personaCelebrationsSelect">
+              <option value="on">On — confetti + a cheer for wins</option>
+              <option value="off">Off — just report it plainly</option>
+            </select>
+          </div>
+        </div>
+        <label class="toggle-row">
+          <span>Proactive suggestions <span class="muted">(Deck occasionally offers a next step or a memory/routine idea — always with approval)</span></span>
+          <input id="personaProactiveToggle" type="checkbox" checked />
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+        <label class="toggle-row">
+          <span>UI sounds <span class="muted">(subtle blips, off by default, no sound files)</span></span>
+          <input id="personaSoundsToggle" type="checkbox" />
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+        <p class="help">The persona changes how Deck talks — never what Deck is allowed to do. Approvals, allowed folders, and the blocklist are enforced in the main process no matter the vibe.</p>
+      </div>
+
+      <div class="field pc-access" id="backgroundSection">
+        <label>Always-on &amp; background <span class="muted">— local only (v1.1)</span></label>
+        <label class="toggle-row">
+          <span>Run in background <span class="muted">(closing the window hides DevDeck to the tray instead of quitting)</span></span>
+          <input id="trayMinimizeToggle" type="checkbox" />
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+        <p class="help">DevDeck has no cloud always-on — true always-on needs a server/VPS, which DevDeck does not run. The local path is: tray + the Windows Scheduled Task (<span class="mono">scripts\install-scheduled-task.ps1</span>, which runs DevDeck headless with <span class="mono">--run-scheduled</span>). Start DevDeck with <span class="mono">DevDeck.exe --daemon</span> to launch straight into the tray.</p>
+      </div>
+
+      <div class="field pc-access" id="webFetchSection">
+        <label>Web fetch allowlist <span class="muted">— domains Deck may fetch (v1.1)</span></label>
+        <input id="webDomainsInput" type="text" placeholder="example.com, docs.example.com" spellcheck="false" />
+        <p class="help">Starts empty, so web fetching is off until you allow a domain. Subdomains of a listed domain are allowed. Fetched pages are injection-scanned before Deck acts on them. Never add a domain you do not trust.</p>
+      </div>
+
+      <div class="field pc-access" id="integrationsSection">
+        <label>Integrations <span class="muted">— pluggable, local-first (v1.1, see docs/INTEGRATIONS.md)</span></label>
+        <div id="integrationsList" class="allowed-list"><p class="muted">Loading integrations…</p></div>
+        <p class="help">Built-in integrations (Local Files, Local Git, Web) work now with no account and no token broker. Gmail, Calendar, GitHub, and Slack are documented MCP stubs: they need the MCP server and credentials you set up yourself. Never paste a secret into an MCP server's args in DevDeck.</p>
+      </div>
+
+      <div class="field">
+        <label>Local data</label>
+        <div class="button-row">
+          <button id="btnExport" class="btn-ghost" type="button">Export chats (.json)</button>
+          <button id="btnClearAll" class="btn-ghost danger-text" type="button">Delete all chats</button>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <span class="muted" id="appVersion">DevDeck</span>
+        <button id="btnSaveSettings" class="btn-primary">Save settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PC approval dialog — shown before every write / delete / shell action -->
+  <div id="confirmOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal small-modal">
+      <h2 id="confirmTitle">Allow this PC action?</h2>
+      <p id="confirmDetail" class="confirm-detail"></p>
+      <p id="confirmPath" class="confirm-path"></p>
+      <label class="toggle-row">
+        <span>Always allow for this session</span>
+        <input id="confirmAlwaysAllow" type="checkbox" />
+        <span class="toggle" aria-hidden="true"></span>
+      </label>
+      <div class="modal-foot">
+        <button id="btnConfirmCancel" class="btn-ghost">Cancel</button>
+        <button id="btnConfirmApprove" class="btn-primary">Approve &amp; run</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plan mode modal — dry-run plan, nothing executes until approved -->
+  <div id="planOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="planTitle">
+    <div class="modal">
+      <h2 id="planTitle">Plan — nothing has run yet</h2>
+      <p class="help">DevDeck will do exactly these steps, in order. Untick a step to skip it, edit a step's text, then approve. Cancel changes nothing.</p>
+      <div id="planSteps" class="allowed-list"></div>
+      <div class="modal-foot">
+        <button id="btnPlanCancel" class="btn-ghost">Cancel</button>
+        <button id="btnPlanApprove" class="btn-primary">Approve plan &amp; run</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Memory modal — plain-text local memory -->
+  <div id="memoryOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="memoryTitle">Deck remembers…</h2>
+        <button id="btnCloseMemory" class="icon-btn" aria-label="Close memory">✕</button>
+      </div>
+      <p class="help">Deck stores what you tell it as readable files in its app data folder (<span class="mono">devdeck-memory/MEMORY.md</span> and <span class="mono">USER.md</span>). Nothing is sent anywhere. Delete a line to forget it, or type “forget that …” in chat.</p>
+      <div class="field">
+        <label for="memoryText">MEMORY.md</label>
+        <textarea id="memoryText" rows="6" style="width:100%;background:var(--input);border:1px solid var(--border);border-radius:9px;padding:9px;color:var(--text)"></textarea>
+        <div id="memoryEntries" class="allowed-list" style="margin-top:8px"></div>
+      </div>
+      <div class="field">
+        <label for="userText">USER.md</label>
+        <textarea id="userText" rows="4" style="width:100%;background:var(--input);border:1px solid var(--border);border-radius:9px;padding:9px;color:var(--text)"></textarea>
+      </div>
+      <div class="button-row">
+        <button id="btnSaveMemory" class="btn-primary" type="button">Save memory</button>
+        <button id="btnExportMemory" class="btn-ghost" type="button">Export memory (.md)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confettiLayer" aria-hidden="true"></div>
+
+  <!-- Command palette (Ctrl+K) -->
+  <div id="paletteOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="modal palette-modal">
+      <input id="paletteInput" type="text" placeholder="Type a command or search…" autocomplete="off" />
+      <div id="paletteList" class="palette-list"></div>
+      <p class="help">↑↓ to move · Enter to run · Esc to close</p>
+    </div>
+  </div>
+
+  <!-- First-run onboarding -->
+  <div id="onboardingOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+    <div class="modal">
+      <div class="onboard-mark"><img src="devdeck-mark.png" alt="DevDeck" /></div>
+      <h2 id="onboardingTitle">Hey — I'm Deck. Let's make this yours.</h2>
+      <p class="help">I live on this PC, I remember what you tell me (and you can make me forget it in one click), and I can actually do things here when you ask in plain words. Three quick things, then we're off — skip any of them.</p>
+      <div class="field"><label for="onboardName">Your name</label><input id="onboardName" type="text" placeholder="e.g. Alex" autocomplete="off" /></div>
+      <div class="field"><label for="onboardAssistantName">What should I call myself?</label><input id="onboardAssistantName" type="text" value="Deck" autocomplete="off" /></div>
+      <div class="field"><label>Three things you care about <span class="muted">(I'll remember them — never recite them back as a list)</span></label>
+        <input id="onboardCare1" type="text" placeholder="e.g. Shipping my app" autocomplete="off" style="margin-bottom:6px" />
+        <input id="onboardCare2" type="text" placeholder="e.g. Learning guitar" autocomplete="off" style="margin-bottom:6px" />
+        <input id="onboardCare3" type="text" placeholder="e.g. My family" autocomplete="off" />
+      </div>
+      <div class="modal-foot">
+        <button id="btnOnboardSkip" class="btn-ghost" type="button">Skip for now</button>
+        <button id="btnOnboardSave" class="btn-primary" type="button">Save &amp; say hello</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="providers/provider.js"></script>
+  <script src="providers/demo.js"></script>
+  <script src="providers/openai.js"></script>
+  <script src="providers/ollama.js"></script>
+  <script src="providers/gemini.js"></script>
+  <script src="providers/custom.js"></script>
+  <script src="redact.js"></script>
+  <script src="injection-scan.js"></script>
+  <script src="tools.js"></script>
+  <script src="agent-loop.js"></script>
+  <script src="router.js"></script>
+  <script src="integrations.js"></script>
+  <script src="screen.js"></script>
+  <script src="bots.js"></script>
+  <script src="persona.js"></script>
+  <script src="pc-task.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

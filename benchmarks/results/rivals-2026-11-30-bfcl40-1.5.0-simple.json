@@ -1,0 +1,254 @@
+{
+  "devdeckVersion": "1.5.0",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals (DevDeck agent loop over DevDeck tool pipeline)",
+  "control": null,
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "ollama",
+    "id": "qwen2.5:3b-instruct",
+    "baseUrl": "http://127.0.0.1:11434/v1"
+  },
+  "date": "2026-11-30",
+  "label": "bfcl40-1.5.0-simple",
+  "categories": "simple_,multiple,parallel",
+  "compressSchemas": false,
+  "stripBoilerplate": false,
+  "multiTurnNudge": false,
+  "multiTurnRepPrompt": false,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 4,
+  "total": 12,
+  "passed": 5,
+  "skipped": 0,
+  "failed": 7,
+  "score": "5/12 (0 skipped)",
+  "totalPromptTokens": 17359,
+  "totalCompletionTokens": 1415,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "multiple_0",
+      "pass": false,
+      "ms": 78916.4,
+      "detail": "called triangle_properties.get with wrong args: {\"side1\":5,\"side2\":4,\"side3\":3} (expected {\"side1\":5,\"side2\":4,\"side3\":3,\"get_area\":\"\",\"get_perimeter\":\"\",\"get_angles\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 1398,
+      "completionTokens": 101,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "triangle_properties.get",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_0",
+      "pass": true,
+      "ms": 29097.7,
+      "detail": "called spotify.play with correct args",
+      "modelCalls": 2,
+      "promptTokens": 789,
+      "completionTokens": 89,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "spotify.play",
+          "ok": true
+        },
+        {
+          "tool": "spotify.play",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_multiple_0",
+      "pass": false,
+      "ms": 66616.4,
+      "detail": "agent error: repeat-call circuit breaker tripped: math_toolkit.sum_of_multiples called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 1921,
+      "completionTokens": 216,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math_toolkit.sum_of_multiples",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.product_of_primes",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_java_0",
+      "pass": true,
+      "ms": 31591.9,
+      "detail": "called GeometryPresentation.createPresentation with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1268,
+      "completionTokens": 86,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "GeometryPresentation.createPresentation",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_javascript_0",
+      "pass": true,
+      "ms": 34598.3,
+      "detail": "called validateUserInput with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1282,
+      "completionTokens": 96,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "validateUserInput",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_python_0",
+      "pass": false,
+      "ms": 31601.6,
+      "detail": "agent error: repeat-call circuit breaker tripped: calculate_triangle_area called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 1252,
+      "completionTokens": 84,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "calculate_triangle_area",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multiple_1",
+      "pass": false,
+      "ms": 48513.7,
+      "detail": "agent error: repeat-call circuit breaker tripped: math.triangle_area_heron called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 2059,
+      "completionTokens": 117,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math.triangle_area_heron",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_1",
+      "pass": false,
+      "ms": 61899.8,
+      "detail": "agent error: repeat-call circuit breaker tripped: calculate_em_force called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 1778,
+      "completionTokens": 213,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "calculate_em_force",
+          "ok": true
+        },
+        {
+          "tool": "calculate_em_force",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_multiple_1",
+      "pass": false,
+      "ms": 55369.2,
+      "detail": "agent error: repeat-call circuit breaker tripped: area_rectangle.calculate called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 1985,
+      "completionTokens": 147,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "area_rectangle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_circle.calculate",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_java_1",
+      "pass": false,
+      "ms": 42901.1,
+      "detail": "called SQLCompletionAnalyzer.makeProposalsFromObject with wrong args: {\"object\":\"Customers\",\"useShortName\":true,\"params\":{\"limit\":50,\"schemaFilter\":\"public\"}} (expected {\"object\":\"Customers\",\"useShortName\":true,\"params\":{\"limit\":[50],\"schemaFilter\":[\"public\"]}})",
+      "modelCalls": 3,
+      "promptTokens": 1482,
+      "completionTokens": 141,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "SQLCompletionAnalyzer.makeProposalsFromObject",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_javascript_1",
+      "pass": true,
+      "ms": 36798.2,
+      "detail": "called getActiveDataEntries with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1538,
+      "completionTokens": 92,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "getActiveDataEntries",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_python_1",
+      "pass": true,
+      "ms": 15201,
+      "detail": "called math.factorial with correct args",
+      "modelCalls": 2,
+      "promptTokens": 607,
+      "completionTokens": 33,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math.factorial",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

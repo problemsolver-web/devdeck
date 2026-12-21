@@ -1,0 +1,40 @@
+# DevDeck release — builds the Windows installer and uploads it as an
+# artifact. Triggered by pushing a version tag (e.g. `git tag v1.8.0`).
+#
+# Before tagging, complete every item in docs/RELEASE-CHECKLIST.md.
+# The installer built here is UNSIGNED unless the code-signing
+# certificate is in GitHub Actions secrets (see docs/SIGNING.md):
+# the sign step runs only when the CERT_PASSWORD secret is set.
+# Never distribute an unsigned installer as a signed release, and
+# never commit the .pfx or its password.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run dist
+      - name: Sign installer (only when the signing secret is set)
+        if: ${{ secrets.CERT_PASSWORD != '' }}
+        run: |
+          signtool sign /f $env:CERT_PATH /p "${{ secrets.CERT_PASSWORD }}" /tr http://timestamp.digicert.com /td sha256 /fd sha256 dist\DevDeck-Setup-*.exe
+        env:
+          CERT_PATH: ${{ secrets.CERT_PATH }}
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: DevDeck-Setup-${{ github.ref_name }}
+          path: dist/DevDeck-Setup-*.exe

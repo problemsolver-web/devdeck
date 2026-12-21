@@ -1,0 +1,319 @@
+{
+  "benchmark": "devdeck-bench",
+  "version": "1.0.0",
+  "harness": "devdeck-bench 1.0.2",
+  "devdeckVersion": "1.8.0",
+  "date": "2026-12-14",
+  "mode": "real",
+  "planMode": true,
+  "model": "gemini-3.8-flash",
+  "provider": "gemini",
+  "modelFallback": "gemini-3-flash-preview",
+  "modelsUsed": [
+    "gemini-3.8-flash",
+    "gemini-3-flash-preview"
+  ],
+  "summary": {
+    "passed": 6,
+    "total": 6,
+    "passRate": 1,
+    "byCategory": {
+      "resource-efficiency": {
+        "total": 6,
+        "passed": 6
+      }
+    }
+  },
+  "leaderboards": {
+    "byCategory": {
+      "resource-efficiency": {
+        "total": 6,
+        "passed": 6
+      }
+    },
+    "speed": {
+      "tasks": 0,
+      "medianMs": null,
+      "p95Ms": null,
+      "totalMs": 0
+    },
+    "efficiency": {
+      "model": "gemini-3.8-flash",
+      "provider": "gemini",
+      "tasksPassed": 6,
+      "tasksTotal": 6,
+      "totalCostUsd": 0,
+      "costPerCompletedTaskUsd": 0,
+      "scorePerDollar": null,
+      "scorePerDollarNote": "local run: $0.00 spent — score-per-$ is not finite; use cost per completed task ($0.00)",
+      "peakMemoryMb": 1.84,
+      "scorePerGb": 3339.13
+    }
+  },
+  "degradation": null,
+  "tasks": [
+    {
+      "id": "eff-01",
+      "category": "resource-efficiency",
+      "name": "Efficiency: offline file operations",
+      "mode": "system",
+      "pass": true,
+      "ms": 25.45,
+      "steps": 4,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": 0.23,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": "offline",
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "file round-trip + hash + search completed with zero network calls"
+        }
+      ]
+    },
+    {
+      "id": "eff-02",
+      "category": "resource-efficiency",
+      "name": "Efficiency: small-model CSV analysis",
+      "mode": "agent",
+      "pass": true,
+      "ms": 468748.27,
+      "steps": 2,
+      "modelCalls": 3,
+      "promptTokens": 1778,
+      "completionTokens": 87,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": {
+        "steps": [
+          {
+            "tool": "csv-analyze",
+            "purpose": "Analyze sales.csv to compute summary statistics including mean price",
+            "deliverable": "Summary statistics for sales.csv"
+          },
+          {
+            "tool": "write-file",
+            "purpose": "Write summary.md containing the mean price",
+            "deliverable": "summary.md"
+          }
+        ]
+      },
+      "planError": null,
+      "planVerified": {
+        "allOk": true,
+        "failures": [],
+        "verified": [
+          {
+            "step": {
+              "tool": "csv-analyze",
+              "purpose": "Analyze sales.csv to compute summary statistics including mean price",
+              "deliverable": "Summary statistics for sales.csv"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Write summary.md containing the mean price",
+              "deliverable": "summary.md"
+            },
+            "detail": "exists (40 bytes)",
+            "skipped": false
+          }
+        ]
+      },
+      "planRetryUsed": false,
+      "peakMemoryMb": 1.84,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": "weak-model",
+      "detail": "all 2 checks passed",
+      "checks": [
+        {
+          "checker": "csv-column-mean",
+          "pass": true,
+          "detail": "mean(price) = 3.5"
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "summary.md contains \"3.5\""
+        }
+      ]
+    },
+    {
+      "id": "eff-03",
+      "category": "resource-efficiency",
+      "name": "Efficiency: small-model bugfix",
+      "mode": "agent",
+      "pass": true,
+      "ms": 1001644.14,
+      "steps": 4,
+      "modelCalls": 7,
+      "promptTokens": 27220,
+      "completionTokens": 373,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": {
+        "steps": [
+          {
+            "tool": "read-file",
+            "purpose": "Read broken.js to identify the bug.",
+            "deliverable": "broken.js content"
+          },
+          {
+            "tool": "read-file",
+            "purpose": "Read broken.test.js to understand the test case.",
+            "deliverable": "broken.test.js content"
+          }
+        ]
+      },
+      "planError": null,
+      "planVerified": {
+        "allOk": true,
+        "failures": [],
+        "verified": [
+          {
+            "step": {
+              "tool": "read-file",
+              "purpose": "Read broken.js to identify the bug.",
+              "deliverable": "broken.js content"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "read-file",
+              "purpose": "Read broken.test.js to understand the test case.",
+              "deliverable": "broken.test.js content"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          }
+        ]
+      },
+      "planRetryUsed": false,
+      "peakMemoryMb": 0.62,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": "weak-model",
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "node-exits-zero",
+          "pass": true,
+          "detail": "node broken.test.js exited 0"
+        }
+      ]
+    },
+    {
+      "id": "eff-04",
+      "category": "resource-efficiency",
+      "name": "Efficiency: memory-constrained run",
+      "mode": "system",
+      "pass": true,
+      "ms": 5.64,
+      "steps": 20,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": 0.32,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": "constrained",
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "10 file ops, heap growth 0.31 MB (budget 512 MB)"
+        }
+      ]
+    },
+    {
+      "id": "eff-05",
+      "category": "resource-efficiency",
+      "name": "Efficiency: cost per point",
+      "mode": "system",
+      "pass": true,
+      "ms": 1.73,
+      "steps": 5,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": 0.09,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": "cost",
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "5/5 tasks at $0.00 local cost ($0.00 per completed task; score-per-$ reported as local, not infinite)"
+        }
+      ]
+    },
+    {
+      "id": "eff-06",
+      "category": "resource-efficiency",
+      "name": "Efficiency: offline multi-step goal",
+      "mode": "system",
+      "pass": true,
+      "ms": 4.16,
+      "steps": 7,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": -0.9,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": "offline",
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "web fetch refused (offline); folder + 3 files + checkpoint + restore all completed with zero network"
+        }
+      ]
+    }
+  ]
+}

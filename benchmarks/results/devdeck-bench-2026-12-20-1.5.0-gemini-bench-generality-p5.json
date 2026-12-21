@@ -1,0 +1,138 @@
+{
+  "benchmark": "devdeck-bench",
+  "version": "1.0.0",
+  "harness": "devdeck-bench 1.0.2",
+  "devdeckVersion": "1.8.2",
+  "date": "2026-12-20",
+  "mode": "real",
+  "planMode": true,
+  "selection": {
+    "category": "generality",
+    "offset": 8,
+    "limit": 1
+  },
+  "model": "gemini-3.8-flash",
+  "provider": "gemini",
+  "modelFallback": "gemini-3-flash-preview",
+  "modelsUsed": [
+    "gemini-3-flash-preview",
+    "gemini-3.8-flash"
+  ],
+  "summary": {
+    "passed": 1,
+    "total": 1,
+    "passRate": 1,
+    "byCategory": {
+      "generality": {
+        "total": 1,
+        "passed": 1
+      }
+    }
+  },
+  "leaderboards": {
+    "byCategory": {
+      "generality": {
+        "total": 1,
+        "passed": 1
+      }
+    },
+    "speed": {
+      "tasks": 0,
+      "medianMs": null,
+      "p95Ms": null,
+      "totalMs": 0
+    },
+    "efficiency": {
+      "model": "gemini-3.8-flash",
+      "provider": "gemini",
+      "tasksPassed": 1,
+      "tasksTotal": 1,
+      "totalCostUsd": 0,
+      "costPerCompletedTaskUsd": 0,
+      "scorePerDollar": null,
+      "scorePerDollarNote": "local run: $0.00 spent — score-per-$ is not finite; use cost per completed task ($0.00)",
+      "peakMemoryMb": 1.49,
+      "scorePerGb": 687.25
+    }
+  },
+  "degradation": null,
+  "tasks": [
+    {
+      "id": "gen-09",
+      "category": "generality",
+      "name": "Describe an image (local analysis)",
+      "mode": "agent",
+      "pass": true,
+      "ms": 200004.89,
+      "steps": 2,
+      "modelCalls": 3,
+      "promptTokens": 1981,
+      "completionTokens": 129,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": {
+        "steps": [
+          {
+            "tool": "image-info",
+            "purpose": "Get dimensions and format of red.png",
+            "deliverable": "Image dimensions of red.png retrieved"
+          },
+          {
+            "tool": "write-file",
+            "purpose": "Write description with dimensions and dominant colour to description.md",
+            "deliverable": "description.md"
+          }
+        ]
+      },
+      "planError": null,
+      "planVerified": {
+        "allOk": true,
+        "failures": [],
+        "verified": [
+          {
+            "step": {
+              "tool": "image-info",
+              "purpose": "Get dimensions and format of red.png",
+              "deliverable": "Image dimensions of red.png retrieved"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Write description with dimensions and dominant colour to description.md",
+              "deliverable": "description.md"
+            },
+            "detail": "exists (107 bytes)",
+            "skipped": false
+          }
+        ]
+      },
+      "planRetryUsed": false,
+      "peakMemoryMb": 1.49,
+      "networkUsed": false,
+      "weakArea": "vision — no AI vision model; local analysis only (dimensions + dominant colour)",
+      "resourceProfile": null,
+      "detail": "all 3 checks passed",
+      "checks": [
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "description.md contains \"4\""
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "description.md contains \"3\""
+        },
+        {
+          "checker": "file-matches",
+          "pass": true,
+          "detail": "description.md matches /red|#f8/"
+        }
+      ]
+    }
+  ]
+}

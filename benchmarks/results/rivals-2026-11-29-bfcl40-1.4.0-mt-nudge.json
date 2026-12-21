@@ -1,0 +1,397 @@
+{
+  "devdeckVersion": "1.4.0",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals (DevDeck agent loop over DevDeck tool pipeline)",
+  "control": null,
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "ollama",
+    "id": "qwen2.5:3b-instruct",
+    "baseUrl": "http://127.0.0.1:11434/v1"
+  },
+  "date": "2026-11-29",
+  "label": "bfcl40-1.4.0-mt-nudge",
+  "categories": "multi_turn",
+  "compressSchemas": true,
+  "multiTurnNudge": true,
+  "multiTurnRepPrompt": false,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 4,
+  "total": 8,
+  "passed": 0,
+  "skipped": 0,
+  "failed": 8,
+  "score": "0/8 (0 skipped)",
+  "totalPromptTokens": 231826,
+  "totalCompletionTokens": 3348,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "multi_turn_base_0",
+      "pass": false,
+      "ms": 167150.8,
+      "detail": "turn 0: model made 2 call(s), expected 3 (cd, mkdir, mv); turn 1: model made 1 call(s), expected 2 (cd, grep); turn 2 call 0: model called sort {\"file_name\":\"document/final_report.pdf\"}, expected sort {\"file_name\":\"final_report.pdf\"}; turn 3: model made 3 call(s), expected 4 (cd, mv, cd, diff)",
+      "modelCalls": 8,
+      "promptTokens": 34022,
+      "completionTokens": 348,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "diff",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_long_context_0",
+      "pass": false,
+      "ms": 207505.8,
+      "detail": "turn 0: model made 2 call(s), expected 3 (cd, mkdir, mv); turn 1: model made 1 call(s), expected 2 (cd, grep); turn 2 call 0: model called sort {\"file_name\":\"document/final_report.pdf\"}, expected sort {\"file_name\":\"final_report.pdf\"}; turn 3: model made 3 call(s), expected 4 (cd, mv, cd, diff)",
+      "modelCalls": 8,
+      "promptTokens": 34022,
+      "completionTokens": 352,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "diff",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_miss_func_0",
+      "pass": false,
+      "ms": 219495.7,
+      "detail": "turn 0: model made 2 call(s), expected 3 (cd, mkdir, mv); turn 1: model made 1 call(s), expected 2 (cd, grep); turn 2: correctly made no call; turn 3 call 0: model called sort {\"file_name\":\"document/final_report.pdf\"}, expected sort {\"file_name\":\"final_report.pdf\"}; turn 4: model made 3 call(s), expected 4 (cd, mv, cd, diff)",
+      "modelCalls": 9,
+      "promptTokens": 38358,
+      "completionTokens": 389,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "diff",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_miss_param_0",
+      "pass": false,
+      "ms": 383022,
+      "detail": "turn 0: model made 2 call(s), expected 3 (cd, mkdir, mv); turn 1: model made 1 call(s), expected 2 (cd, grep); turn 2 call 0: model called sort {\"file_name\":\"document/final_report.pdf\"}, expected sort {\"file_name\":\"final_report.pdf\"}; turn 3: expected no call, model called mv, mv, diff; turn 4: model made 3 call(s), expected 4 (cd, mv, cd, diff)",
+      "modelCalls": 10,
+      "promptTokens": 43578,
+      "completionTokens": 501,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "diff",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "diff",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_base_1",
+      "pass": false,
+      "ms": 257203.2,
+      "detail": "turn 0: model made 2 call(s), expected 1 (ls); turn 1: model made 3 call(s), expected 2 (cd, mv); turn 2: model made 1 call(s), expected 2 (cd, grep); turn 3 call 0: model called tail {\"file_name\":\"/alex/workspace/log.txt\",\"lines\":20}, expected tail {\"file_name\":\"log.txt\",\"lines\":20}",
+      "modelCalls": 8,
+      "promptTokens": 20361,
+      "completionTokens": 330,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "pwd",
+          "ok": true
+        },
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "tail",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_long_context_1",
+      "pass": false,
+      "ms": 190209.8,
+      "detail": "turn 0: model made 2 call(s), expected 1 (ls); turn 1: model made 3 call(s), expected 2 (cd, mv); turn 2 call 0: model called cd {\"folder\":\"workspace\"}, expected cd {\"folder\":\"archive\"}; turn 3: model made 3 call(s), expected 1 (tail)",
+      "modelCalls": 9,
+      "promptTokens": 23481,
+      "completionTokens": 471,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "pwd",
+          "ok": true
+        },
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "tail",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_miss_func_1",
+      "pass": false,
+      "ms": 182391.3,
+      "detail": "agent error: max steps per turn (4) reached in turn 1 without the model finishing the turn",
+      "modelCalls": 6,
+      "promptTokens": 14576,
+      "completionTokens": 443,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "pwd",
+          "ok": true
+        },
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "echo",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_miss_param_1",
+      "pass": false,
+      "ms": 273912.4,
+      "detail": "agent error: repeat-call circuit breaker tripped: cd called 3 times with identical arguments",
+      "modelCalls": 9,
+      "promptTokens": 23428,
+      "completionTokens": 514,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "pwd",
+          "ok": true
+        },
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "tail",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

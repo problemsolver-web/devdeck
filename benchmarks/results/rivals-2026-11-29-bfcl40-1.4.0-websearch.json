@@ -1,0 +1,62 @@
+{
+  "devdeckVersion": "1.4.0",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals (DevDeck agent loop over DevDeck tool pipeline)",
+  "control": null,
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "ollama",
+    "id": "qwen2.5:3b-instruct",
+    "baseUrl": "http://127.0.0.1:11434/v1"
+  },
+  "date": "2026-11-29",
+  "label": "bfcl40-1.4.0-websearch",
+  "categories": "web_search",
+  "compressSchemas": true,
+  "multiTurnNudge": false,
+  "multiTurnRepPrompt": false,
+  "mode": "function-calling",
+  "maxSteps": 15,
+  "maxStepsPerTurn": 8,
+  "total": 2,
+  "passed": 0,
+  "skipped": 0,
+  "failed": 2,
+  "score": "0/2 (0 skipped)",
+  "totalPromptTokens": 2839,
+  "totalCompletionTokens": 299,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "web_search_0",
+      "pass": false,
+      "ms": 143494.9,
+      "detail": "final answer \"The search results indicate that Forbes publishes multiple lists of the world's richest billionaires. To determine the r\" contains none of: \"Zhang Yiming\"",
+      "modelCalls": 2,
+      "promptTokens": 2047,
+      "completionTokens": 285,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "search_engine_query",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "web_search_1",
+      "pass": false,
+      "ms": 7888.6,
+      "detail": "final answer \"None of the provided functions can be used to answer the question.\" contains none of: \"7\", \"seven\"",
+      "modelCalls": 1,
+      "promptTokens": 792,
+      "completionTokens": 14,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    }
+  ]
+}

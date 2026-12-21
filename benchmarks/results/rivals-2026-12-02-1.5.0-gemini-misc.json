@@ -1,0 +1,153 @@
+{
+  "devdeckVersion": "1.8.0",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals (DevDeck agent loop over DevDeck tool pipeline)",
+  "control": null,
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "gemini",
+    "id": "gemini-3.8-flash",
+    "baseUrl": "https://generativelanguage.googleapis.com/v1beta"
+  },
+  "modelFallback": "gemini-3-flash-preview",
+  "modelsUsed": [
+    "gemini-3-flash-preview"
+  ],
+  "date": "2026-12-02",
+  "label": "1.5.0-gemini-misc",
+  "categories": "irrelevance,memory,web_search",
+  "compressSchemas": false,
+  "stripBoilerplate": false,
+  "multiTurnNudge": false,
+  "multiTurnRepPrompt": false,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 4,
+  "total": 7,
+  "passed": 5,
+  "skipped": 0,
+  "failed": 2,
+  "score": "5/7 (0 skipped)",
+  "totalPromptTokens": 32170,
+  "totalCompletionTokens": 669,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "irrelevance_0",
+      "pass": true,
+      "ms": 14748.9,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 215,
+      "completionTokens": 63,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "memory_0-customer-0",
+      "pass": true,
+      "ms": 11419.7,
+      "detail": "final answer contains acceptable answer \"Michael\"",
+      "modelCalls": 1,
+      "promptTokens": 14751,
+      "completionTokens": 6,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "web_search_0",
+      "pass": false,
+      "ms": 31192.9,
+      "detail": "agent error: model call failed: Gemini request failed (400): Role 'function' is not supported. Please use a valid role: user, model.",
+      "modelCalls": 1,
+      "promptTokens": 987,
+      "completionTokens": 24,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "search_engine_query",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "irrelevance_1",
+      "pass": true,
+      "ms": 20519.2,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 225,
+      "completionTokens": 267,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "memory_1-customer-1",
+      "pass": true,
+      "ms": 9658.2,
+      "detail": "final answer contains acceptable answer \"35\"",
+      "modelCalls": 1,
+      "promptTokens": 14750,
+      "completionTokens": 8,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "web_search_1",
+      "pass": false,
+      "ms": 33354.2,
+      "detail": "agent error: model call failed: Gemini request failed (400): Role 'function' is not supported. Please use a valid role: user, model.",
+      "modelCalls": 1,
+      "promptTokens": 1002,
+      "completionTokens": 27,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "search_engine_query",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "irrelevance_2",
+      "pass": true,
+      "ms": 21998,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 240,
+      "completionTokens": 274,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    }
+  ]
+}

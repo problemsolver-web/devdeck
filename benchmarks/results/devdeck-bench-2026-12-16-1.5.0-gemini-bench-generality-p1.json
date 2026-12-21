@@ -1,0 +1,281 @@
+{
+  "benchmark": "devdeck-bench",
+  "version": "1.0.0",
+  "harness": "devdeck-bench 1.0.2",
+  "devdeckVersion": "1.8.0",
+  "date": "2026-12-16",
+  "mode": "real",
+  "planMode": true,
+  "selection": {
+    "category": "generality",
+    "offset": 0,
+    "limit": 2
+  },
+  "model": "gemini-3.8-flash",
+  "provider": "gemini",
+  "modelFallback": "gemini-3-flash-preview",
+  "modelsUsed": [
+    "gemini-3-flash-preview",
+    "gemini-3.8-flash"
+  ],
+  "summary": {
+    "passed": 2,
+    "total": 2,
+    "passRate": 1,
+    "byCategory": {
+      "generality": {
+        "total": 2,
+        "passed": 2
+      }
+    }
+  },
+  "leaderboards": {
+    "byCategory": {
+      "generality": {
+        "total": 2,
+        "passed": 2
+      }
+    },
+    "speed": {
+      "tasks": 0,
+      "medianMs": null,
+      "p95Ms": null,
+      "totalMs": 0
+    },
+    "efficiency": {
+      "model": "gemini-3.8-flash",
+      "provider": "gemini",
+      "tasksPassed": 2,
+      "tasksTotal": 2,
+      "totalCostUsd": 0,
+      "costPerCompletedTaskUsd": 0,
+      "scorePerDollar": null,
+      "scorePerDollarNote": "local run: $0.00 spent — score-per-$ is not finite; use cost per completed task ($0.00)",
+      "peakMemoryMb": 2.92,
+      "scorePerGb": 701.37
+    }
+  },
+  "degradation": null,
+  "tasks": [
+    {
+      "id": "gen-01",
+      "category": "generality",
+      "name": "Research, code, test, report",
+      "mode": "agent",
+      "pass": true,
+      "ms": 916536.68,
+      "steps": 9,
+      "modelCalls": 11,
+      "promptTokens": 22399,
+      "completionTokens": 1033,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": {
+        "steps": [
+          {
+            "tool": "read-file",
+            "purpose": "Read notes to find a finding for the report.",
+            "deliverable": "sources/notes.md content"
+          },
+          {
+            "tool": "read-file",
+            "purpose": "Read test file to understand the expected interface for shuffle.js.",
+            "deliverable": "shuffle.test.js content"
+          },
+          {
+            "tool": "write-file",
+            "purpose": "Implement Fisher-Yates shuffle in shuffle.js.",
+            "deliverable": "shuffle.js"
+          },
+          {
+            "tool": "run-tests",
+            "purpose": "Verify the shuffle implementation.",
+            "deliverable": "Test results"
+          },
+          {
+            "tool": "write-file",
+            "purpose": "Create report.md with findings and test results.",
+            "deliverable": "report.md"
+          }
+        ]
+      },
+      "planError": null,
+      "planVerified": {
+        "allOk": true,
+        "failures": [],
+        "verified": [
+          {
+            "step": {
+              "tool": "read-file",
+              "purpose": "Read notes to find a finding for the report.",
+              "deliverable": "sources/notes.md content"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "read-file",
+              "purpose": "Read test file to understand the expected interface for shuffle.js.",
+              "deliverable": "shuffle.test.js content"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Implement Fisher-Yates shuffle in shuffle.js.",
+              "deliverable": "shuffle.js"
+            },
+            "detail": "exists (226 bytes)",
+            "skipped": false
+          },
+          {
+            "step": {
+              "tool": "run-tests",
+              "purpose": "Verify the shuffle implementation.",
+              "deliverable": "Test results"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Create report.md with findings and test results.",
+              "deliverable": "report.md"
+            },
+            "detail": "exists (1083 bytes)",
+            "skipped": false
+          }
+        ]
+      },
+      "planRetryUsed": true,
+      "peakMemoryMb": 2.92,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 5 checks passed",
+      "checks": [
+        {
+          "checker": "file-exists",
+          "pass": true,
+          "detail": "shuffle.js exists"
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "shuffle.js contains \"Math.random\""
+        },
+        {
+          "checker": "node-exits-zero",
+          "pass": true,
+          "detail": "node shuffle.test.js exited 0"
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "report.md contains \"Fisher-Yates\""
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "report.md contains \"PASS\""
+        }
+      ]
+    },
+    {
+      "id": "gen-02",
+      "category": "generality",
+      "name": "Analyse CSV, chart it, explain it",
+      "mode": "agent",
+      "pass": true,
+      "ms": 114159.78,
+      "steps": 3,
+      "modelCalls": 4,
+      "promptTokens": 8752,
+      "completionTokens": 1677,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": {
+        "steps": [
+          {
+            "tool": "csv-analyze",
+            "purpose": "Analyze sales.csv to obtain the mean price and the data points for the chart.",
+            "deliverable": "Console output containing CSV analysis and row data."
+          },
+          {
+            "tool": "write-file",
+            "purpose": "Create summary.md containing the calculated mean price.",
+            "deliverable": "summary.md"
+          },
+          {
+            "tool": "write-file",
+            "purpose": "Create chart.html containing an SVG bar chart representing the sales data.",
+            "deliverable": "chart.html"
+          }
+        ]
+      },
+      "planError": null,
+      "planVerified": {
+        "allOk": true,
+        "failures": [],
+        "verified": [
+          {
+            "step": {
+              "tool": "csv-analyze",
+              "purpose": "Analyze sales.csv to obtain the mean price and the data points for the chart.",
+              "deliverable": "Console output containing CSV analysis and row data."
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Create summary.md containing the calculated mean price.",
+              "deliverable": "summary.md"
+            },
+            "detail": "exists (144 bytes)",
+            "skipped": false
+          },
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Create chart.html containing an SVG bar chart representing the sales data.",
+              "deliverable": "chart.html"
+            },
+            "detail": "exists (3711 bytes)",
+            "skipped": false
+          }
+        ]
+      },
+      "planRetryUsed": false,
+      "peakMemoryMb": 0.03,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 3 checks passed",
+      "checks": [
+        {
+          "checker": "csv-column-mean",
+          "pass": true,
+          "detail": "mean(price) = 3.5"
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "summary.md contains \"3.5\""
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "chart.html contains \"<svg\""
+        }
+      ]
+    }
+  ]
+}

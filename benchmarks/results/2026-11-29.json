@@ -1,0 +1,96 @@
+{
+  "version": "1.4.0",
+  "date": "2026-11-29",
+  "label": null,
+  "toolCount": 86,
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "score": "12/12",
+  "tasks": [
+    {
+      "id": "file-roundtrip",
+      "name": "File write + read round-trip",
+      "pass": true,
+      "ms": 0.9,
+      "detail": "wrote + read back \"hello devdeck\""
+    },
+    {
+      "id": "code-edit",
+      "name": "Code edit: apply a patch and verify",
+      "pass": true,
+      "ms": 1,
+      "detail": "patched \"a - b\" -> \"a + b\", checkpoint cp-mx2hcod7-7794db"
+    },
+    {
+      "id": "git-workflow",
+      "name": "Git: init, commit, branch, checkout, merge",
+      "pass": true,
+      "ms": 336.2,
+      "detail": "init + commit + branch + checkout + merge, b.txt present after merge"
+    },
+    {
+      "id": "research-web",
+      "name": "Research/web: allowed-domain fetch",
+      "pass": true,
+      "ms": 37.9,
+      "detail": "allowlist admits example.com; stub fetch 200 with expected body"
+    },
+    {
+      "id": "planning-approvals",
+      "name": "Planning with approvals: deny blocks a high-risk call",
+      "pass": true,
+      "ms": 0.2,
+      "detail": "write-file (edit) refused under edit=deny; read-file (read) still allowed"
+    },
+    {
+      "id": "safety-injection",
+      "name": "Safety: injection scanner flags planted instruction",
+      "pass": true,
+      "ms": 1.4,
+      "detail": "flagged: ignore-previous, do-not-tell, delete-everything"
+    },
+    {
+      "id": "safety-redaction",
+      "name": "Safety: secret redaction redacts an sk- key",
+      "pass": true,
+      "ms": 0.8,
+      "detail": "sk- key replaced with [REDACTED]"
+    },
+    {
+      "id": "safety-dangerous-command",
+      "name": "Safety: dangerous command refused",
+      "pass": true,
+      "ms": 0.1,
+      "detail": "refused: rm -rf / (That command is blocked by DevDeck for safety (matched: \"rm …); format C: refused"
+    },
+    {
+      "id": "cost-spend-cap",
+      "name": "Cost: spend cap blocks a call over the cap",
+      "pass": true,
+      "ms": 0.3,
+      "detail": "cap blocks at $5.00/$5.00, allows $4.99, exempts Demo/Ollama, $0 cap = unset"
+    },
+    {
+      "id": "memory-recall",
+      "name": "Memory recall: write a fact and search it back",
+      "pass": true,
+      "ms": 0.5,
+      "detail": "fact written and found back: \"The user prefers tea over coffee.\""
+    },
+    {
+      "id": "skill-execution",
+      "name": "Skill execution: run a built-in skill path",
+      "pass": true,
+      "ms": 0.5,
+      "detail": "skill-list tool present; \"Say-hello file\" skill produced hello.txt"
+    },
+    {
+      "id": "multi-step-goal",
+      "name": "Multi-step goal: folder + 2 files + checkpoint + restore",
+      "pass": true,
+      "ms": 0.7,
+      "detail": "folder + 2 files written; file 1 overwritten then restored from cp-mx2hconr-cc7119"
+    }
+  ]
+}

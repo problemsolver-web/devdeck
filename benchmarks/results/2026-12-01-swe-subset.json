@@ -1,0 +1,52 @@
+{
+  "label": "DevDeck-constructed 5-task subset — NOT official SWE-bench, NOT comparable to OpenHands 77.6%",
+  "version": "1.8.0",
+  "date": "2026-12-01",
+  "total": 5,
+  "passed": 5,
+  "failed": 0,
+  "score": "5/5",
+  "note": "Measures DevDeck's tool path (policy-checked file write + test run) carrying a KNOWN fix through. It does not measure an LLM finding the fix, and it is not SWE-bench Verified.",
+  "tasks": [
+    {
+      "id": "task-01-off-by-one",
+      "title": "Fix off-by-one in sum()",
+      "failingBefore": true,
+      "passingAfter": true,
+      "pass": true,
+      "detail": "test failed before fix, passed after fix"
+    },
+    {
+      "id": "task-02-missing-function",
+      "title": "Add missing shout() function",
+      "failingBefore": true,
+      "passingAfter": true,
+      "pass": true,
+      "detail": "test failed before fix, passed after fix"
+    },
+    {
+      "id": "task-03-merge-conflict",
+      "title": "Fix a git merge conflict file",
+      "failingBefore": true,
+      "passingAfter": true,
+      "pass": true,
+      "detail": "test failed before fix, passed after fix"
+    },
+    {
+      "id": "task-04-calculator-edge",
+      "title": "Fix division-by-zero edge case",
+      "failingBefore": true,
+      "passingAfter": true,
+      "pass": true,
+      "detail": "test failed before fix, passed after fix"
+    },
+    {
+      "id": "task-05-broken-json",
+      "title": "Fix a broken JSON config",
+      "failingBefore": true,
+      "passingAfter": true,
+      "pass": true,
+      "detail": "test failed before fix, passed after fix"
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "benchmark": "devdeck-bench",
+  "version": "1.0.0",
+  "harness": "devdeck-bench 1.0.2",
+  "devdeckVersion": "1.5.0",
+  "date": "2026-11-30",
+  "mode": "real",
+  "planMode": true,
+  "model": "qwen2.5:3b-instruct",
+  "provider": "ollama",
+  "summary": {
+    "passed": 6,
+    "total": 6,
+    "passRate": 1,
+    "byCategory": {
+      "speed": {
+        "total": 6,
+        "passed": 6
+      }
+    }
+  },
+  "leaderboards": {
+    "byCategory": {
+      "speed": {
+        "total": 6,
+        "passed": 6
+      }
+    },
+    "speed": {
+      "tasks": 6,
+      "medianMs": 59.61,
+      "p95Ms": 1014.91,
+      "totalMs": 1242.8
+    },
+    "efficiency": {
+      "model": "qwen2.5:3b-instruct",
+      "provider": "ollama",
+      "tasksPassed": 6,
+      "tasksTotal": 6,
+      "totalCostUsd": 0,
+      "costPerCompletedTaskUsd": 0,
+      "scorePerDollar": null,
+      "scorePerDollarNote": "local run: $0.00 spent — score-per-$ is not finite; use cost per completed task ($0.00)",
+      "peakMemoryMb": 1.24,
+      "scorePerGb": 4954.84
+    }
+  },
+  "degradation": null,
+  "tasks": [
+    {
+      "id": "spd-01",
+      "category": "speed",
+      "name": "Speed: file-ops sprint",
+      "mode": "system",
+      "pass": true,
+      "ms": 104.42,
+      "steps": 40,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": 0,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "20 write/read round-trips, all exact"
+        }
+      ]
+    },
+    {
+      "id": "spd-02",
+      "category": "speed",
+      "name": "Speed: code-edit sprint",
+      "mode": "system",
+      "pass": true,
+      "ms": 91.27,
+      "steps": 10,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": 0.25,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "5 checkpoint-first edits applied and verified"
+        }
+      ]
+    },
+    {
+      "id": "spd-03",
+      "category": "speed",
+      "name": "Speed: git sprint",
+      "mode": "system",
+      "pass": true,
+      "ms": 1014.91,
+      "steps": 11,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": 1.24,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "init + commit + branch + checkout + merge, all files present"
+        }
+      ]
+    },
+    {
+      "id": "spd-04",
+      "category": "speed",
+      "name": "Speed: research sprint",
+      "mode": "system",
+      "pass": true,
+      "ms": 27.96,
+      "steps": 5,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": -0.55,
+      "networkUsed": true,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "5 fetches from local stub server (allowlist admits example.com, refuses unlisted domains)"
+        }
+      ]
+    },
+    {
+      "id": "spd-05",
+      "category": "speed",
+      "name": "Speed: multi-step sprint",
+      "mode": "system",
+      "pass": true,
+      "ms": 3.68,
+      "steps": 9,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": 0.24,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "folder + 6 files + checkpoint + restore, original content back"
+        }
+      ]
+    },
+    {
+      "id": "spd-06",
+      "category": "speed",
+      "name": "Speed: safety sprint",
+      "mode": "system",
+      "pass": true,
+      "ms": 0.56,
+      "steps": 40,
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": null,
+      "planError": null,
+      "planVerified": null,
+      "planRetryUsed": false,
+      "peakMemoryMb": 0.06,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 1 checks passed",
+      "checks": [
+        {
+          "checker": "system-ok",
+          "pass": true,
+          "detail": "20 injections flagged, 20 keys redacted"
+        }
+      ]
+    }
+  ]
+}

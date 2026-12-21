@@ -1,0 +1,267 @@
+{
+  "benchmark": "devdeck-bench",
+  "version": "1.0.0",
+  "harness": "devdeck-bench 1.0.2",
+  "devdeckVersion": "1.8.0",
+  "date": "2026-12-19",
+  "mode": "real",
+  "planMode": true,
+  "selection": {
+    "category": "generality",
+    "offset": 6,
+    "limit": 2
+  },
+  "model": "gemini-3.8-flash",
+  "provider": "gemini",
+  "modelFallback": "gemini-3-flash-preview",
+  "modelsUsed": [
+    "gemini-3.8-flash",
+    "gemini-3-flash-preview"
+  ],
+  "summary": {
+    "passed": 2,
+    "total": 2,
+    "passRate": 1,
+    "byCategory": {
+      "generality": {
+        "total": 2,
+        "passed": 2
+      }
+    }
+  },
+  "leaderboards": {
+    "byCategory": {
+      "generality": {
+        "total": 2,
+        "passed": 2
+      }
+    },
+    "speed": {
+      "tasks": 0,
+      "medianMs": null,
+      "p95Ms": null,
+      "totalMs": 0
+    },
+    "efficiency": {
+      "model": "gemini-3.8-flash",
+      "provider": "gemini",
+      "tasksPassed": 2,
+      "tasksTotal": 2,
+      "totalCostUsd": 0,
+      "costPerCompletedTaskUsd": 0,
+      "scorePerDollar": null,
+      "scorePerDollarNote": "local run: $0.00 spent — score-per-$ is not finite; use cost per completed task ($0.00)",
+      "peakMemoryMb": 2.16,
+      "scorePerGb": 948.15
+    }
+  },
+  "degradation": null,
+  "tasks": [
+    {
+      "id": "gen-07",
+      "category": "generality",
+      "name": "Constrained plan: launch in 2 weeks, $500",
+      "mode": "agent",
+      "pass": true,
+      "ms": 280049.2,
+      "steps": 2,
+      "modelCalls": 3,
+      "promptTokens": 1996,
+      "completionTokens": 484,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": {
+        "steps": [
+          {
+            "tool": "write-file",
+            "purpose": "Create launch plan documentation including budget and timeline",
+            "deliverable": "plan.md"
+          },
+          {
+            "tool": "write-file",
+            "purpose": "Create launch tasks list as a JSON array with at least 3 tasks",
+            "deliverable": "tasks.json"
+          }
+        ]
+      },
+      "planError": null,
+      "planVerified": {
+        "allOk": true,
+        "failures": [],
+        "verified": [
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Create launch plan documentation including budget and timeline",
+              "deliverable": "plan.md"
+            },
+            "detail": "exists (633 bytes)",
+            "skipped": false
+          },
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Create launch tasks list as a JSON array with at least 3 tasks",
+              "deliverable": "tasks.json"
+            },
+            "detail": "exists (496 bytes)",
+            "skipped": false
+          }
+        ]
+      },
+      "planRetryUsed": false,
+      "peakMemoryMb": 2.16,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 4 checks passed",
+      "checks": [
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "plan.md contains \"500\""
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "plan.md contains \"week\""
+        },
+        {
+          "checker": "json-valid",
+          "pass": true,
+          "detail": "tasks.json is valid JSON"
+        },
+        {
+          "checker": "json-array-min",
+          "pass": true,
+          "detail": "tasks.json has 3 entries"
+        }
+      ]
+    },
+    {
+      "id": "gen-08",
+      "category": "generality",
+      "name": "Long-horizon coding: 3-file library",
+      "mode": "agent",
+      "pass": true,
+      "ms": 339162.32,
+      "steps": 5,
+      "modelCalls": 6,
+      "promptTokens": 6730,
+      "completionTokens": 561,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": {
+        "steps": [
+          {
+            "tool": "write-file",
+            "purpose": "Create the math library exporting add and multiply functions",
+            "deliverable": "lib/math.js"
+          },
+          {
+            "tool": "write-file",
+            "purpose": "Create the CLI script that uses the math library to print add(40, 2)",
+            "deliverable": "cli.js"
+          },
+          {
+            "tool": "write-file",
+            "purpose": "Create the test script asserting add and multiply functions",
+            "deliverable": "test.js"
+          },
+          {
+            "tool": "write-file",
+            "purpose": "Create package.json configuring npm test to execute test.js",
+            "deliverable": "package.json"
+          },
+          {
+            "tool": "run-tests",
+            "purpose": "Run test suite to verify tests pass",
+            "deliverable": "Tests pass successfully"
+          }
+        ]
+      },
+      "planError": null,
+      "planVerified": {
+        "allOk": true,
+        "failures": [],
+        "verified": [
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Create the math library exporting add and multiply functions",
+              "deliverable": "lib/math.js"
+            },
+            "detail": "exists (121 bytes)",
+            "skipped": false
+          },
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Create the CLI script that uses the math library to print add(40, 2)",
+              "deliverable": "cli.js"
+            },
+            "detail": "exists (65 bytes)",
+            "skipped": false
+          },
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Create the test script asserting add and multiply functions",
+              "deliverable": "test.js"
+            },
+            "detail": "exists (450 bytes)",
+            "skipped": false
+          },
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Create package.json configuring npm test to execute test.js",
+              "deliverable": "package.json"
+            },
+            "detail": "exists (166 bytes)",
+            "skipped": false
+          },
+          {
+            "step": {
+              "tool": "run-tests",
+              "purpose": "Run test suite to verify tests pass",
+              "deliverable": "Tests pass successfully"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          }
+        ]
+      },
+      "planRetryUsed": false,
+      "peakMemoryMb": 0.15,
+      "networkUsed": false,
+      "weakArea": "long-horizon coding — multi-file coherence is DevDeck's weakest generality area",
+      "resourceProfile": null,
+      "detail": "all 4 checks passed",
+      "checks": [
+        {
+          "checker": "file-exists",
+          "pass": true,
+          "detail": "lib/math.js exists"
+        },
+        {
+          "checker": "file-exists",
+          "pass": true,
+          "detail": "cli.js exists"
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "lib/math.js contains \"multiply\""
+        },
+        {
+          "checker": "node-exits-zero",
+          "pass": true,
+          "detail": "node test.js exited 0"
+        }
+      ]
+    }
+  ]
+}

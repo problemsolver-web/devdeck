@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/microsoft/winget-pkgs/master/doc/manifest/schema/1.10.0/manifest.yaml
+# DevDeck — winget manifest for 1.8.0.
+#
+# STATUS: complete except for the placeholders marked TODO below.
+# It is NOT published to winget-pkgs, and the installer it points to
+# is NOT signed yet (see docs/SIGNING.md). Do not submit this to
+# winget-pkgs until every TODO is resolved and the release checklist
+# (docs/RELEASE-CHECKLIST.md) is complete.
+#
+# Before publishing:
+#   1. DONE (2026-11-29): GitHub username confirmed as `problemsolver-web`
+#      and filled in below (PackageIdentifier, Homepage, Repository,
+#      InstallerUrl).
+#   2. Build a SIGNED installer first (docs/SIGNING.md) — winget-pkgs
+#      requires a signed installer or a verifiable publisher. An
+#      unsigned installer will be rejected, and shipping one would
+#      repeat the trust flaw the research report flags in Mausbot.
+#   3. TODO: fill in the real InstallerSha256 after `npm run dist`
+#      on Windows (or a machine with full 32-bit wine) produces the
+#      NSIS installer
+#      (Get-FileHash -Algorithm SHA256 dist\DevDeck-Setup-1.8.0.exe).
+#      STILL OPEN 2026-12-02: this Linux VM cannot build the NSIS
+#      installer — wine32 is uninstallable here (the VM's custom
+#      libzstd1 `+hatch2` build breaks i386 Multi-Arch; see
+#      docs/SIGNING.md). Only the PORTABLE exe builds here
+#      (`npx electron-builder --win portable`,
+#      dist/DevDeck-Setup-1.8.0.exe, 74,539,865 bytes, SHA-256
+#      8cd965b1eeee27ada74ffeb874e153fc3514610a6cc47892940b10bc307c198b).
+#      That hash is deliberately NOT pasted below: it belongs to the
+#      portable build, not the NSIS installer this manifest
+#      describes, and the two hashes will differ.
+#   4. Validate with `winget validate packaging/winget.yaml` and
+#      submit a PR to microsoft/winget-pkgs.
+PackageIdentifier: problemsolver-web.DevDeck
+PackageVersion: 1.8.0
+DefaultLocale: en-US
+ManifestType: singleton
+ManifestVersion: 1.10.0
+PackageName: DevDeck
+Publisher: Polash
+License: MIT
+ShortDescription: Open-source AI desktop app for Windows with a built-in assistant, PC control, and a localhost bridge.
+Description: DevDeck is an open-source Electron AI desktop app for Windows. It chats with a pluggable AI provider (demo, OpenAI-compatible, or local Ollama), does PC tasks in plain words with approvals, and exposes a localhost bridge with pairing. It does not include Muse AI.
+Moniker: devdeck
+Homepage: https://github.com/problemsolver-web/devdeck
+Repository: https://github.com/problemsolver-web/devdeck
+Tags:
+  - ai-assistant
+  - electron
+  - windows
+  - open-source
+Installers:
+  - Architecture: x64
+    InstallerType: nsis
+    InstallerUrl: https://github.com/problemsolver-web/devdeck/releases/download/v1.8.0/DevDeck-Setup-1.8.0.exe
+    InstallerSha256: <TODO-REPLACE-WITH-REAL-SHA256-AFTER-BUILD>
+    Scope: user

@@ -1,0 +1,108 @@
+{
+  "devdeckVersion": "1.8.0",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals (DevDeck agent loop over DevDeck tool pipeline)",
+  "control": null,
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "gemini",
+    "id": "gemini-3.8-flash",
+    "baseUrl": "https://generativelanguage.googleapis.com/v1beta"
+  },
+  "modelFallback": "gemini-3-flash-preview",
+  "modelsUsed": [
+    "gemini-3.8-flash",
+    "gemini-3-flash-preview"
+  ],
+  "date": "2026-12-09",
+  "label": "1.5.0-gemini-mt-missfunc",
+  "categories": "multi_turn_miss_func",
+  "compressSchemas": false,
+  "stripBoilerplate": false,
+  "multiTurnNudge": false,
+  "multiTurnRepPrompt": false,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 4,
+  "total": 2,
+  "passed": 0,
+  "skipped": 0,
+  "failed": 2,
+  "score": "0/2 (0 skipped)",
+  "totalPromptTokens": 48326,
+  "totalCompletionTokens": 142,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "multi_turn_miss_func_0",
+      "pass": false,
+      "ms": 159329.2,
+      "detail": "agent error: max steps per turn (4) reached in turn 0 without the model finishing the turn",
+      "modelCalls": 4,
+      "promptTokens": 22463,
+      "completionTokens": 42,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "ls",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_miss_func_1",
+      "pass": false,
+      "ms": 825248.1,
+      "detail": "agent error: max steps per turn (4) reached in turn 1 without the model finishing the turn",
+      "modelCalls": 7,
+      "promptTokens": 25863,
+      "completionTokens": 100,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview",
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "pwd",
+          "ok": true
+        },
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "find",
+          "ok": true
+        },
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

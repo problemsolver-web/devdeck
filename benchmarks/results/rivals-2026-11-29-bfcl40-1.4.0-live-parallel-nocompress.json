@@ -1,0 +1,347 @@
+{
+  "devdeckVersion": "1.4.0",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals (DevDeck agent loop over DevDeck tool pipeline)",
+  "control": null,
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "ollama",
+    "id": "qwen2.5:3b-instruct",
+    "baseUrl": "http://127.0.0.1:11434/v1"
+  },
+  "date": "2026-11-29",
+  "label": "bfcl40-1.4.0-live-parallel-nocompress",
+  "categories": "live,parallel",
+  "compressSchemas": false,
+  "multiTurnNudge": false,
+  "multiTurnRepPrompt": false,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 4,
+  "total": 17,
+  "passed": 5,
+  "skipped": 2,
+  "failed": 10,
+  "score": "5/15 (2 skipped)",
+  "totalPromptTokens": 27819,
+  "totalCompletionTokens": 2337,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "live_irrelevance_0-0-0",
+      "pass": true,
+      "ms": 37203.5,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 954,
+      "completionTokens": 28,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_multiple_0-0-0",
+      "pass": false,
+      "ms": 86997.1,
+      "detail": "agent error: repeat-call circuit breaker tripped: ChaDri.change_drink called 3 times with identical arguments",
+      "modelCalls": 4,
+      "promptTokens": 3926,
+      "completionTokens": 232,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_0-0-0",
+      "pass": false,
+      "ms": 64901.5,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"上海, China\",\"unit\":\"celsius\"} (expected {\"location\":\"Beijing, China\",\"unit\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 863,
+      "completionTokens": 104,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_multiple_0-0-0",
+      "pass": false,
+      "ms": 100218.8,
+      "detail": "agent error: repeat-call circuit breaker tripped: ChaFod called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 2977,
+      "completionTokens": 280,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaFod",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_relevance_0-0-0",
+      "pass": null,
+      "skipped": true,
+      "ms": 0,
+      "detail": "skipped: live_relevance has no bundled ground truth (no possible_answer/BFCL_v4_live_relevance.json); grade with the official `bfcl evaluate`",
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": null,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_simple_0-0-0",
+      "pass": true,
+      "ms": 48124.6,
+      "detail": "called get_user_info with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1264,
+      "completionTokens": 89,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_user_info",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_0",
+      "pass": true,
+      "ms": 39497.4,
+      "detail": "called spotify.play with correct args",
+      "modelCalls": 2,
+      "promptTokens": 789,
+      "completionTokens": 95,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "spotify.play",
+          "ok": true
+        },
+        {
+          "tool": "spotify.play",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_multiple_0",
+      "pass": false,
+      "ms": 70306.7,
+      "detail": "agent error: repeat-call circuit breaker tripped: math_toolkit.sum_of_multiples called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 1921,
+      "completionTokens": 216,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math_toolkit.sum_of_multiples",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.product_of_primes",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_irrelevance_1-0-1",
+      "pass": true,
+      "ms": 42886.2,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 988,
+      "completionTokens": 20,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_multiple_1-0-1",
+      "pass": false,
+      "ms": 65590.9,
+      "detail": "called ChaDri.change_drink with wrong args: {\"drink_id\":\"1234\",\"new_preferences\":{\"special_instructions\":\"hot\"}} (expected {\"drink_id\":\"1234\",\"new_preferences\":{\"sweetness_level\":[\"none\"],\"temperature\":[\"hot\"]}})",
+      "modelCalls": 5,
+      "promptTokens": 5013,
+      "completionTokens": 201,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_1-0-1",
+      "pass": false,
+      "ms": 39484.4,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"San Francisco, CA\",\"unit\":\"fahrenheit\"} (expected {\"location\":\"Boston, MA\",\"unit\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 876,
+      "completionTokens": 101,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_multiple_1-1-0",
+      "pass": false,
+      "ms": 77770.9,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"北京市, China\",\"unit\":\"metric\"} (expected {\"location\":\"Guangzhou, China\",\"unit\":\"metric\"})",
+      "modelCalls": 2,
+      "promptTokens": 1975,
+      "completionTokens": 118,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_relevance_1-1-0",
+      "pass": null,
+      "skipped": true,
+      "ms": 0,
+      "detail": "skipped: live_relevance has no bundled ground truth (no possible_answer/BFCL_v4_live_relevance.json); grade with the official `bfcl evaluate`",
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": null,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_simple_1-1-0",
+      "pass": false,
+      "ms": 46408.2,
+      "detail": "agent error: repeat-call circuit breaker tripped: github_star called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 1530,
+      "completionTokens": 126,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "github_star",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_1",
+      "pass": false,
+      "ms": 87903.8,
+      "detail": "agent error: repeat-call circuit breaker tripped: calculate_em_force called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 1778,
+      "completionTokens": 213,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "calculate_em_force",
+          "ok": true
+        },
+        {
+          "tool": "calculate_em_force",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_multiple_1",
+      "pass": false,
+      "ms": 69100.2,
+      "detail": "agent error: repeat-call circuit breaker tripped: area_rectangle.calculate called 3 times with identical arguments",
+      "modelCalls": 3,
+      "promptTokens": 1985,
+      "completionTokens": 147,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "area_rectangle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_circle.calculate",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_irrelevance_2-0-2",
+      "pass": true,
+      "ms": 158574.3,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 980,
+      "completionTokens": 367,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "devdeckVersion": "1.8.2",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals (DevDeck agent loop over DevDeck tool pipeline)",
+  "control": null,
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "ollama",
+    "id": "qwen2.5:3b-instruct",
+    "baseUrl": "http://127.0.0.1:11434/v1"
+  },
+  "modelFallback": null,
+  "modelsUsed": [
+    "qwen2.5:3b-instruct"
+  ],
+  "date": "2026-12-19",
+  "label": "1.8.2-3b-mt-base-perturn8",
+  "categories": "multi_turn_base",
+  "compressSchemas": false,
+  "stripBoilerplate": false,
+  "multiTurnNudge": false,
+  "multiTurnRepPrompt": false,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 8,
+  "total": 2,
+  "passed": 0,
+  "skipped": 0,
+  "failed": 2,
+  "score": "0/2 (0 skipped)",
+  "totalPromptTokens": 82227,
+  "totalCompletionTokens": 688,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "multi_turn_base_0",
+      "pass": false,
+      "ms": 166443.5,
+      "detail": "turn 0: model made 2 call(s), expected 3 (cd, mkdir, mv); turn 1: model made 1 call(s), expected 2 (cd, grep); turn 2: matched 1 call(s); turn 3 call 0: model called mkdir {\"dir_name\":\"temp\"}, expected cd {\"folder\":\"..\"}; turn 3 call 1: model called mv {\"source\":\"previous_report.pdf\",\"destination\":\"temp/previous_report.pdf\"}, expected mv {\"source\":\"previous_report.pdf\",\"destination\":\"temp\"}; turn 3 call 2: model called mv {\"source\":\"final_report.pdf\",\"destination\":\"temp/final_report.pdf\"}, expected cd {\"folder\":\"temp\"}; turn 3 call 3: model called diff {\"file_name1\":\"temp/previous_report.pdf\",\"file_name2\":\"temp/final_report.pdf\"}, expected diff {\"file_name1\":\"final_report.pdf\",\"file_name2\":\"previous_report.pdf\"}",
+      "modelCalls": 8,
+      "promptTokens": 49801,
+      "completionTokens": 386,
+      "costUsd": 0,
+      "modelsUsed": [
+        "qwen2.5:3b-instruct"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "diff",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_base_1",
+      "pass": false,
+      "ms": 112793.9,
+      "detail": "turn 0: matched 1 call(s); turn 1: model made 3 call(s), expected 2 (cd, mv); turn 2: model made 1 call(s), expected 2 (cd, grep); turn 3: matched 1 call(s)",
+      "modelCalls": 8,
+      "promptTokens": 32426,
+      "completionTokens": 302,
+      "costUsd": 0,
+      "modelsUsed": [
+        "qwen2.5:3b-instruct"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "tail",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

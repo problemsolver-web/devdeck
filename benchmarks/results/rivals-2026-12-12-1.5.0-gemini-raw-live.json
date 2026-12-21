@@ -1,0 +1,287 @@
+{
+  "devdeckVersion": "1.8.0",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals raw-model control (same model, same schemas, same scoring; NO DevDeck prompt, pipeline, or executor)",
+  "control": "raw-model: neutral prompt, no DevDeck layer; single-turn tasks only (multi-turn/memory/web_search skipped, not failed)",
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "gemini",
+    "id": "gemini-3.8-flash",
+    "baseUrl": "https://generativelanguage.googleapis.com/v1beta"
+  },
+  "modelFallback": "gemini-3-flash-preview",
+  "modelsUsed": [
+    "gemini-3.8-flash",
+    "gemini-3-flash-preview"
+  ],
+  "date": "2026-12-12",
+  "label": "1.5.0-gemini-raw-live",
+  "categories": "live_",
+  "compressSchemas": null,
+  "stripBoilerplate": null,
+  "multiTurnNudge": null,
+  "multiTurnRepPrompt": null,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 4,
+  "total": 13,
+  "passed": 6,
+  "skipped": 2,
+  "failed": 5,
+  "score": "6/11 (2 skipped)",
+  "totalPromptTokens": 11745,
+  "totalCompletionTokens": 2183,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "live_irrelevance_0-0-0",
+      "pass": true,
+      "ms": 19586.5,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 790,
+      "completionTokens": 92,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_multiple_0-0-0",
+      "pass": false,
+      "ms": 8942.3,
+      "detail": "called ChaDri.change_drink with wrong args: {\"new_preferences\":{\"milk_type\":\"coconut\",\"sweetness_level\":\"extra\",\"temperature\":\"hot\",\"size\":\"large\",\"special_instructions\":\"boiling hot\"},\"drink_id\":\"latte\"} (expected {\"drink_id\":\"latte\",\"new_preferences\":{\"size\":[\"large\"],\"milk_type\":[\"coconut\"],\"sweetness_level\":[\"extra\"],\"temperature\":[\"hot\"],\"special_instructions\":[\"served boiling hot\",\"serve boiling hot\",\"boiling hot\",\"served 'boiling hot'\"]}})",
+      "modelCalls": 2,
+      "promptTokens": 1721,
+      "completionTokens": 90,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_0-0-0",
+      "pass": false,
+      "ms": 25857.1,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"Shanghai, China\",\"unit\":\"celsius\"} (expected {\"location\":\"Beijing, China\",\"unit\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 635,
+      "completionTokens": 130,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_multiple_0-0-0",
+      "pass": false,
+      "ms": 8655.1,
+      "detail": "called ChaFod with wrong args: {\"removeIngredients\":\"anchovies\",\"foodItem\":\"Caesar salad\"} (expected {\"foodItem\":\"Caesar salad\",\"newIngredients\":\"\",\"removeIngredients\":\"anchovies\",\"specialInstructions\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 1696,
+      "completionTokens": 120,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaFod",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_relevance_0-0-0",
+      "pass": null,
+      "skipped": true,
+      "ms": 0,
+      "detail": "skipped: live_relevance has no bundled ground truth (no possible_answer/BFCL_v4_live_relevance.json); grade with the official `bfcl evaluate`",
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": null,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_simple_0-0-0",
+      "pass": true,
+      "ms": 5661.8,
+      "detail": "called get_user_info with correct args",
+      "modelCalls": 2,
+      "promptTokens": 576,
+      "completionTokens": 54,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_user_info",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_irrelevance_1-0-1",
+      "pass": true,
+      "ms": 13407.3,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 819,
+      "completionTokens": 565,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_multiple_1-0-1",
+      "pass": false,
+      "ms": 13954.9,
+      "detail": "called ChaDri.change_drink with wrong args: {\"drink_id\":\"1234\",\"new_preferences\":{\"temperature\":\"hot\",\"sweetness_level\":\"none\"}} (expected {\"drink_id\":\"1234\",\"new_preferences\":{\"sweetness_level\":[\"none\"],\"temperature\":[\"hot\"]}})",
+      "modelCalls": 2,
+      "promptTokens": 1592,
+      "completionTokens": 69,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_1-0-1",
+      "pass": false,
+      "ms": 21067.6,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"San Francisco, CA\"} (expected {\"location\":\"Boston, MA\",\"unit\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 629,
+      "completionTokens": 85,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview",
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_multiple_1-1-0",
+      "pass": true,
+      "ms": 49452.1,
+      "detail": "called get_current_weather with correct args",
+      "modelCalls": 2,
+      "promptTokens": 1696,
+      "completionTokens": 104,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_relevance_1-1-0",
+      "pass": null,
+      "skipped": true,
+      "ms": 0,
+      "detail": "skipped: live_relevance has no bundled ground truth (no possible_answer/BFCL_v4_live_relevance.json); grade with the official `bfcl evaluate`",
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": null,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_simple_1-1-0",
+      "pass": true,
+      "ms": 48749.9,
+      "detail": "called github_star with correct args",
+      "modelCalls": 2,
+      "promptTokens": 780,
+      "completionTokens": 87,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "github_star",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_irrelevance_2-0-2",
+      "pass": true,
+      "ms": 53459.1,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 811,
+      "completionTokens": 787,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    }
+  ]
+}

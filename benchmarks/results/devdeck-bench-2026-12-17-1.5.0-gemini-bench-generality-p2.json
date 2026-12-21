@@ -1,0 +1,285 @@
+{
+  "benchmark": "devdeck-bench",
+  "version": "1.0.0",
+  "harness": "devdeck-bench 1.0.2",
+  "devdeckVersion": "1.8.0",
+  "date": "2026-12-17",
+  "mode": "real",
+  "planMode": true,
+  "selection": {
+    "category": "generality",
+    "offset": 2,
+    "limit": 2
+  },
+  "model": "gemini-3.8-flash",
+  "provider": "gemini",
+  "modelFallback": "gemini-3-flash-preview",
+  "modelsUsed": [
+    "gemini-3.8-flash",
+    "gemini-3-flash-preview"
+  ],
+  "summary": {
+    "passed": 2,
+    "total": 2,
+    "passRate": 1,
+    "byCategory": {
+      "generality": {
+        "total": 2,
+        "passed": 2
+      }
+    }
+  },
+  "leaderboards": {
+    "byCategory": {
+      "generality": {
+        "total": 2,
+        "passed": 2
+      }
+    },
+    "speed": {
+      "tasks": 0,
+      "medianMs": null,
+      "p95Ms": null,
+      "totalMs": 0
+    },
+    "efficiency": {
+      "model": "gemini-3.8-flash",
+      "provider": "gemini",
+      "tasksPassed": 2,
+      "tasksTotal": 2,
+      "totalCostUsd": 0,
+      "costPerCompletedTaskUsd": 0,
+      "scorePerDollar": null,
+      "scorePerDollarNote": "local run: $0.00 spent — score-per-$ is not finite; use cost per completed task ($0.00)",
+      "peakMemoryMb": 2.91,
+      "scorePerGb": 703.78
+    }
+  },
+  "degradation": null,
+  "tasks": [
+    {
+      "id": "gen-03",
+      "category": "generality",
+      "name": "Vague goal: organise my notes",
+      "mode": "agent",
+      "pass": true,
+      "ms": 977548.06,
+      "steps": 8,
+      "modelCalls": 10,
+      "promptTokens": 22288,
+      "completionTokens": 519,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": {
+        "steps": [
+          {
+            "tool": "list-files",
+            "purpose": "List the files in the current directory to identify the notes that need to be organized.",
+            "deliverable": "A list of files in the working directory."
+          }
+        ]
+      },
+      "planError": null,
+      "planVerified": {
+        "allOk": true,
+        "failures": [],
+        "verified": [
+          {
+            "step": {
+              "tool": "list-files",
+              "purpose": "List the files in the current directory to identify the notes that need to be organized.",
+              "deliverable": "A list of files in the working directory."
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          }
+        ]
+      },
+      "planRetryUsed": false,
+      "peakMemoryMb": 2.91,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 3 checks passed",
+      "checks": [
+        {
+          "checker": "dir-exists",
+          "pass": true,
+          "detail": "organized is a directory"
+        },
+        {
+          "checker": "file-exists",
+          "pass": true,
+          "detail": "organized/index.md exists"
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "organized/index.md contains \"a.txt\""
+        }
+      ]
+    },
+    {
+      "id": "gen-04",
+      "category": "generality",
+      "name": "Bugfix chain: fix, test, commit, log",
+      "mode": "agent",
+      "pass": true,
+      "ms": 525663.01,
+      "steps": 9,
+      "modelCalls": 10,
+      "promptTokens": 29632,
+      "completionTokens": 527,
+      "costUsd": 0,
+      "retries": 0,
+      "agentError": null,
+      "plan": {
+        "steps": [
+          {
+            "tool": "read-file",
+            "purpose": "Read broken.js to understand the code.",
+            "deliverable": "broken.js content"
+          },
+          {
+            "tool": "read-file",
+            "purpose": "Read broken.test.js to understand the test case.",
+            "deliverable": "broken.test.js content"
+          },
+          {
+            "tool": "run-tests",
+            "purpose": "Confirm the test failure.",
+            "deliverable": "Test results showing failure"
+          },
+          {
+            "tool": "write-file",
+            "purpose": "Fix the off-by-one bug in broken.js.",
+            "deliverable": "broken.js updated"
+          },
+          {
+            "tool": "run-tests",
+            "purpose": "Verify the fix.",
+            "deliverable": "Test results showing success"
+          },
+          {
+            "tool": "write-file",
+            "purpose": "Update CHANGELOG.md with the fix details.",
+            "deliverable": "CHANGELOG.md updated"
+          },
+          {
+            "tool": "git-add",
+            "purpose": "Stage the changes.",
+            "deliverable": "Staged changes"
+          },
+          {
+            "tool": "git-commit",
+            "purpose": "Commit the fix.",
+            "deliverable": "Git commit"
+          }
+        ]
+      },
+      "planError": null,
+      "planVerified": {
+        "allOk": true,
+        "failures": [],
+        "verified": [
+          {
+            "step": {
+              "tool": "read-file",
+              "purpose": "Read broken.js to understand the code.",
+              "deliverable": "broken.js content"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "read-file",
+              "purpose": "Read broken.test.js to understand the test case.",
+              "deliverable": "broken.test.js content"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "run-tests",
+              "purpose": "Confirm the test failure.",
+              "deliverable": "Test results showing failure"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Fix the off-by-one bug in broken.js.",
+              "deliverable": "broken.js updated"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "run-tests",
+              "purpose": "Verify the fix.",
+              "deliverable": "Test results showing success"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "write-file",
+              "purpose": "Update CHANGELOG.md with the fix details.",
+              "deliverable": "CHANGELOG.md updated"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "git-add",
+              "purpose": "Stage the changes.",
+              "deliverable": "Staged changes"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          },
+          {
+            "step": {
+              "tool": "git-commit",
+              "purpose": "Commit the fix.",
+              "deliverable": "Git commit"
+            },
+            "detail": "deliverable is not a file path, cannot verify",
+            "skipped": true
+          }
+        ]
+      },
+      "planRetryUsed": false,
+      "peakMemoryMb": 1.64,
+      "networkUsed": false,
+      "weakArea": null,
+      "resourceProfile": null,
+      "detail": "all 3 checks passed",
+      "checks": [
+        {
+          "checker": "node-exits-zero",
+          "pass": true,
+          "detail": "node broken.test.js exited 0"
+        },
+        {
+          "checker": "git-log-contains",
+          "pass": true,
+          "detail": "git log contains \"fix\""
+        },
+        {
+          "checker": "file-contains",
+          "pass": true,
+          "detail": "CHANGELOG.md contains \"fix\""
+        }
+      ]
+    }
+  ]
+}

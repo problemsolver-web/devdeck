@@ -1,0 +1,82 @@
+{
+  "benchmarks": {
+    "aider": {
+      "cases": 225,
+      "kind": "code editing (control + comparison)",
+      "name": "Aider polyglot",
+      "needs": [
+        "DEVDECK_MODEL_API_KEY or DEVDECK_MODEL_PROVIDER=ollama",
+        "AIDER_BENCH_DIR (225 Exercism exercises)"
+      ],
+      "subsetDefault": 225,
+      "target": "88.0% (GPT-5 high, 23 Aug 2025); honest comparison is DevDeck + Model X vs the same model in Aider's scaffold",
+      "version": "225 exercises"
+    },
+    "bfcl": {
+      "cases": 4696,
+      "kind": "control",
+      "name": "BFCL v4",
+      "needs": [
+        "DEVDECK_MODEL_API_KEY or DEVDECK_MODEL_PROVIDER=ollama",
+        "BFCL data \u2014 already bundled in the installed bfcl-eval package (BFCL_DATA_DIR optional override)"
+      ],
+      "subsetDefault": 200,
+      "target": "match the raw model's own BFCL v4 score (Claude Opus 4.5 FC 77.47%, board 12 Apr 2026)",
+      "version": "v4"
+    },
+    "gaia": {
+      "cases": 165,
+      "kind": "research + tool use",
+      "name": "GAIA (HAL validation set)",
+      "needs": [
+        "DEVDECK_MODEL_API_KEY or DEVDECK_MODEL_PROVIDER=ollama",
+        "HF_TOKEN + accepted GAIA terms (gated dataset)"
+      ],
+      "subsetDefault": 165,
+      "target": "74.55% (HAL Generalist Agent + Claude Sonnet 4.5, 12 Mar 2026)",
+      "version": "validation, 165 questions"
+    },
+    "tau": {
+      "cases": null,
+      "kind": "multi-turn tool use + policy following",
+      "name": "tau-bench / tau2-bench (airline + retail)",
+      "needs": [
+        "DEVDECK_MODEL_API_KEY (agent + user-simulator models)",
+        "TAU2_DIR (sierra-research/tau2-bench checkout)"
+      ],
+      "subsetDefault": 50,
+      "target": "87.9% overall (Qwen3.5-397B-A17B, Feb-Mar 2026); retail 0.862 / airline 0.700 (Claude Sonnet 4.5, Apr 2026)",
+      "version": "tau2"
+    },
+    "terminal-bench": {
+      "blockedReason": "No Docker in this VM and Docker is not to be installed as part of Phase 2.",
+      "cases": 89,
+      "kind": "stretch target \u2014 NOT runnable here",
+      "name": "Terminal-Bench 2.1",
+      "needs": [
+        "Docker + Compose v2 (NOT installed here)",
+        "DEVDECK_MODEL_API_KEY",
+        "~100 GB disk"
+      ],
+      "subsetDefault": 10,
+      "target": "TB 2.0 rival band: goose 54.3%, OpenHands 51.9%, OpenCode 51.7%",
+      "version": "2.1, 89 tasks"
+    }
+  },
+  "dataEnv": {
+    "AIDER_BENCH_DIR": "directory holding exercises.json (Aider polyglot)",
+    "BFCL_DATA_DIR": "optional override: directory holding BFCL_v4_*.json files (as bundled in the bfcl-eval PyPI package data dir)",
+    "GAIA_DATA_DIR": "directory holding GAIA validation.jsonl/validation.json (gated HF dataset)",
+    "TAU2_DIR": "sierra-research/tau2-bench checkout"
+  },
+  "devdeckVersion": "1.3.0",
+  "harnessVersion": "0.3.0",
+  "modelEnv": {
+    "DEVDECK_MODEL": "model id, e.g. gpt-4o-mini (default) or llama3.1 for Ollama",
+    "DEVDECK_MODEL_API_KEY": "model API key (or OPENAI_API_KEY). Never logged, never written to results.",
+    "DEVDECK_MODEL_BASE_URL": "override the chat-completions base URL (default https://api.openai.com/v1, Ollama http://127.0.0.1:11434/v1)",
+    "DEVDECK_MODEL_PROVIDER": "openai | ollama (default openai)",
+    "DEVDECK_PRICE_INPUT_PER_1M": "optional USD per 1M input tokens, for cost recording",
+    "DEVDECK_PRICE_OUTPUT_PER_1M": "optional USD per 1M output tokens, for cost recording"
+  }
+}

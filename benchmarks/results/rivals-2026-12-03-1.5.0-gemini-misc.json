@@ -1,0 +1,181 @@
+{
+  "devdeckVersion": "1.8.0",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals (DevDeck agent loop over DevDeck tool pipeline)",
+  "control": null,
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "gemini",
+    "id": "gemini-3.8-flash",
+    "baseUrl": "https://generativelanguage.googleapis.com/v1beta"
+  },
+  "modelFallback": "gemini-3-flash-preview",
+  "modelsUsed": [
+    "gemini-3-flash-preview"
+  ],
+  "date": "2026-12-03",
+  "label": "1.5.0-gemini-misc",
+  "categories": "irrelevance,memory,web_search",
+  "compressSchemas": false,
+  "stripBoilerplate": false,
+  "multiTurnNudge": false,
+  "multiTurnRepPrompt": false,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 4,
+  "total": 7,
+  "passed": 5,
+  "skipped": 0,
+  "failed": 2,
+  "score": "5/7 (0 skipped)",
+  "totalPromptTokens": 59321,
+  "totalCompletionTokens": 887,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "irrelevance_0",
+      "pass": true,
+      "ms": 100578.2,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 215,
+      "completionTokens": 63,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "memory_0-customer-0",
+      "pass": true,
+      "ms": 31588.1,
+      "detail": "final answer contains acceptable answer \"Michael\"",
+      "modelCalls": 1,
+      "promptTokens": 14751,
+      "completionTokens": 6,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "web_search_0",
+      "pass": false,
+      "ms": 145730.1,
+      "detail": "agent error: max steps (6) reached without a final answer",
+      "modelCalls": 6,
+      "promptTokens": 21606,
+      "completionTokens": 184,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "search_engine_query",
+          "ok": true
+        },
+        {
+          "tool": "search_engine_query",
+          "ok": true
+        },
+        {
+          "tool": "search_engine_query",
+          "ok": true
+        },
+        {
+          "tool": "search_engine_query",
+          "ok": true
+        },
+        {
+          "tool": "search_engine_query",
+          "ok": true
+        },
+        {
+          "tool": "fetch_url_content",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "irrelevance_1",
+      "pass": true,
+      "ms": 9142.2,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 225,
+      "completionTokens": 267,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "memory_1-customer-1",
+      "pass": true,
+      "ms": 67218.9,
+      "detail": "final answer contains acceptable answer \"35\"",
+      "modelCalls": 1,
+      "promptTokens": 14750,
+      "completionTokens": 8,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "web_search_1",
+      "pass": false,
+      "ms": 122746.2,
+      "detail": "agent error: model call failed: Gemini gemini-3-flash-preview returned 429: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 3h27m21.380489881s.",
+      "modelCalls": 3,
+      "promptTokens": 7534,
+      "completionTokens": 80,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "search_engine_query",
+          "ok": true
+        },
+        {
+          "tool": "search_engine_query",
+          "ok": true
+        },
+        {
+          "tool": "fetch_url_content",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "irrelevance_2",
+      "pass": true,
+      "ms": 8813.4,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 240,
+      "completionTokens": 279,
+      "costUsd": 0,
+      "modelsUsed": [
+        "gemini-3-flash-preview"
+      ],
+      "approvalDecisions": [],
+      "steps": []
+    }
+  ]
+}

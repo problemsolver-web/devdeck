@@ -1,0 +1,1417 @@
+{
+  "devdeckVersion": "1.2.0",
+  "harnessVersion": "0.2.0",
+  "harness": "benchmarks/rivals (DevDeck agent loop over DevDeck tool pipeline)",
+  "control": null,
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "ollama",
+    "id": "qwen2.5:3b-instruct",
+    "baseUrl": "http://127.0.0.1:11434/v1"
+  },
+  "date": "2026-11-28",
+  "label": "bfcl40-3b",
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 4,
+  "total": 40,
+  "passed": 10,
+  "skipped": 2,
+  "failed": 28,
+  "score": "10/38 (2 skipped)",
+  "totalPromptTokens": 460674,
+  "totalCompletionTokens": 12472,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "irrelevance_0",
+      "pass": true,
+      "ms": 49151.8,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 273,
+      "completionTokens": 14,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_irrelevance_0-0-0",
+      "pass": false,
+      "ms": 329903.3,
+      "detail": "hallucinated a call to requests.get where no function was relevant",
+      "modelCalls": 2,
+      "promptTokens": 1929,
+      "completionTokens": 103,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "requests.get",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_multiple_0-0-0",
+      "pass": false,
+      "ms": 118377.3,
+      "detail": "agent error: max steps (6) reached without a final answer",
+      "modelCalls": 6,
+      "promptTokens": 6135,
+      "completionTokens": 333,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_0-0-0",
+      "pass": false,
+      "ms": 36300,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"上海, China\",\"unit\":\"fahrenheit\"} (expected {\"location\":\"Beijing, China\",\"unit\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 785,
+      "completionTokens": 104,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_multiple_0-0-0",
+      "pass": false,
+      "ms": 160918.9,
+      "detail": "agent error: max steps (6) reached without a final answer",
+      "modelCalls": 6,
+      "promptTokens": 7007,
+      "completionTokens": 539,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaFod",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaFod",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaFod",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaFod",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaFod",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaFod",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_relevance_0-0-0",
+      "pass": null,
+      "skipped": true,
+      "ms": 0,
+      "detail": "skipped: live_relevance has no bundled ground truth (no possible_answer/BFCL_v4_live_relevance.json); grade with the official `bfcl evaluate`",
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": null,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_simple_0-0-0",
+      "pass": false,
+      "ms": 61024.7,
+      "detail": "agent error: max steps (6) reached without a final answer",
+      "modelCalls": 6,
+      "promptTokens": 2823,
+      "completionTokens": 186,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_user_info",
+          "ok": true
+        },
+        {
+          "tool": "get_user_info",
+          "ok": true
+        },
+        {
+          "tool": "get_user_info",
+          "ok": true
+        },
+        {
+          "tool": "get_user_info",
+          "ok": true
+        },
+        {
+          "tool": "get_user_info",
+          "ok": true
+        },
+        {
+          "tool": "get_user_info",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "memory_0-customer-0",
+      "pass": true,
+      "ms": 492041.7,
+      "detail": "final answer contains acceptable answer \"Michael\"",
+      "modelCalls": 1,
+      "promptTokens": 8167,
+      "completionTokens": 2,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "multi_turn_base_0",
+      "pass": false,
+      "ms": 695906.6,
+      "detail": "agent error: max steps per turn (4) reached in turn 2 without the model finishing the turn",
+      "modelCalls": 9,
+      "promptTokens": 56454,
+      "completionTokens": 758,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "find",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_long_context_0",
+      "pass": false,
+      "ms": 385635.6,
+      "detail": "agent error: max steps per turn (4) reached in turn 2 without the model finishing the turn",
+      "modelCalls": 9,
+      "promptTokens": 56454,
+      "completionTokens": 758,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "find",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_miss_func_0",
+      "pass": false,
+      "ms": 574434,
+      "detail": "turn 0: model made 2 call(s), expected 3 (cd, mkdir, mv); turn 1 call 0: model called find {\"path\":\"document\",\"name\":\"final_report.pdf\"}, expected cd {\"folder\":\"temp\"}; turn 1 call 1: model called grep {\"file_name\":\"document/final_report.pdf\",\"pattern\":\"budget analysis\"}, expected grep {\"file_name\":\"final_report.pdf\",\"pattern\":\"budget analysis\"}; turn 2: expected no call, model called find, grep; turn 3 call 0: model called sort {\"file_name\":\"document/final_report.pdf\"}, expected sort {\"file_name\":\"final_report.pdf\"}; turn 4 call 0: model called find {\"path\":\"document\",\"name\":\"previous_report.pdf\"}, expected cd {\"folder\":\"..\"}; turn 4 call 1: model called mkdir {\"dir_name\":\"temp\"}, expected mv {\"source\":\"previous_report.pdf\",\"destination\":\"temp\"}; turn 4 call 2: model called mv {\"source\":\"document/previous_report.pdf\",\"destination\":\"temp/previous_report.pdf\"}, expected cd {\"folder\":\"temp\"}; turn 4 call 3: model called mv {\"source\":\"document/final_report.pdf\",\"destination\":\"temp/final_report.pdf\"}, expected diff {\"file_name1\":\"final_report.pdf\",\"file_name2\":\"previous_report.pdf\"}",
+      "modelCalls": 11,
+      "promptTokens": 68614,
+      "completionTokens": 541,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "find",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "find",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "find",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_miss_param_0",
+      "pass": false,
+      "ms": 359959.1,
+      "detail": "agent error: max steps per turn (4) reached in turn 2 without the model finishing the turn",
+      "modelCalls": 9,
+      "promptTokens": 56454,
+      "completionTokens": 758,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "find",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "sort",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multiple_0",
+      "pass": false,
+      "ms": 103112,
+      "detail": "called triangle_properties.get with wrong args: {\"side1\":5,\"side2\":4,\"side3\":3,\"get_area\":true,\"get_perimeter\":true,\"get_angles\":true} (expected {\"side1\":5,\"side2\":4,\"side3\":3,\"get_area\":\"\",\"get_perimeter\":\"\",\"get_angles\":\"\"})",
+      "modelCalls": 6,
+      "promptTokens": 5014,
+      "completionTokens": 331,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "triangle_properties.get",
+          "ok": true
+        },
+        {
+          "tool": "triangle_properties.get",
+          "ok": true
+        },
+        {
+          "tool": "triangle_properties.get",
+          "ok": true
+        },
+        {
+          "tool": "triangle_properties.get",
+          "ok": true
+        },
+        {
+          "tool": "triangle_properties.get",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_0",
+      "pass": true,
+      "ms": 28508.4,
+      "detail": "called spotify.play with correct args",
+      "modelCalls": 2,
+      "promptTokens": 711,
+      "completionTokens": 91,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "spotify.play",
+          "ok": true
+        },
+        {
+          "tool": "spotify.play",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_multiple_0",
+      "pass": false,
+      "ms": 123454.1,
+      "detail": "agent error: max steps (6) reached without a final answer",
+      "modelCalls": 6,
+      "promptTokens": 4659,
+      "completionTokens": 432,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math_toolkit.sum_of_multiples",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.product_of_primes",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.sum_of_multiples",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.product_of_primes",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.sum_of_multiples",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.product_of_primes",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.sum_of_multiples",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.product_of_primes",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.sum_of_multiples",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.product_of_primes",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.sum_of_multiples",
+          "ok": true
+        },
+        {
+          "tool": "math_toolkit.product_of_primes",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_java_0",
+      "pass": true,
+      "ms": 51965.7,
+      "detail": "called GeometryPresentation.createPresentation with correct args",
+      "modelCalls": 5,
+      "promptTokens": 2185,
+      "completionTokens": 167,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "GeometryPresentation.createPresentation",
+          "ok": true
+        },
+        {
+          "tool": "GeometryPresentation.createPresentation",
+          "ok": true
+        },
+        {
+          "tool": "GeometryPresentation.createPresentation",
+          "ok": true
+        },
+        {
+          "tool": "GeometryPresentation.createPresentation",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_javascript_0",
+      "pass": false,
+      "ms": 54861.8,
+      "detail": "agent error: max steps (6) reached without a final answer",
+      "modelCalls": 6,
+      "promptTokens": 2850,
+      "completionTokens": 180,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "validateUserInput",
+          "ok": true
+        },
+        {
+          "tool": "validateUserInput",
+          "ok": true
+        },
+        {
+          "tool": "validateUserInput",
+          "ok": true
+        },
+        {
+          "tool": "validateUserInput",
+          "ok": true
+        },
+        {
+          "tool": "validateUserInput",
+          "ok": true
+        },
+        {
+          "tool": "validateUserInput",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_python_0",
+      "pass": false,
+      "ms": 54701.6,
+      "detail": "agent error: max steps (6) reached without a final answer",
+      "modelCalls": 6,
+      "promptTokens": 2772,
+      "completionTokens": 168,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "calculate_triangle_area",
+          "ok": true
+        },
+        {
+          "tool": "calculate_triangle_area",
+          "ok": true
+        },
+        {
+          "tool": "calculate_triangle_area",
+          "ok": true
+        },
+        {
+          "tool": "calculate_triangle_area",
+          "ok": true
+        },
+        {
+          "tool": "calculate_triangle_area",
+          "ok": true
+        },
+        {
+          "tool": "calculate_triangle_area",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "web_search_0",
+      "pass": false,
+      "ms": 281360.1,
+      "detail": "agent error: max steps (6) reached without a final answer",
+      "modelCalls": 6,
+      "promptTokens": 7124,
+      "completionTokens": 475,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "search_engine_query",
+          "ok": false
+        },
+        {
+          "tool": "search_engine_query",
+          "ok": false
+        },
+        {
+          "tool": "search_engine_query",
+          "ok": false
+        },
+        {
+          "tool": "search_engine_query",
+          "ok": false
+        },
+        {
+          "tool": "search_engine_query",
+          "ok": false
+        },
+        {
+          "tool": "search_engine_query",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "irrelevance_1",
+      "pass": false,
+      "ms": 181869.6,
+      "detail": "hallucinated a call to math.sum, math.sum, math.sum where no function was relevant",
+      "modelCalls": 4,
+      "promptTokens": 1989,
+      "completionTokens": 781,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math.sum",
+          "ok": true
+        },
+        {
+          "tool": "math.sum",
+          "ok": true
+        },
+        {
+          "tool": "math.sum",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_irrelevance_1-0-1",
+      "pass": false,
+      "ms": 300511,
+      "detail": "hallucinated a call to requests.get, requests.get where no function was relevant",
+      "modelCalls": 3,
+      "promptTokens": 3495,
+      "completionTokens": 1096,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "requests.get",
+          "ok": true
+        },
+        {
+          "tool": "requests.get",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_multiple_1-0-1",
+      "pass": false,
+      "ms": 91552,
+      "detail": "agent error: max steps (6) reached without a final answer",
+      "modelCalls": 6,
+      "promptTokens": 5930,
+      "completionTokens": 357,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_1-0-1",
+      "pass": false,
+      "ms": 33082.9,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"San Francisco, CA\",\"unit\":\"fahrenheit\"} (expected {\"location\":\"Boston, MA\",\"unit\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 798,
+      "completionTokens": 97,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_multiple_1-1-0",
+      "pass": true,
+      "ms": 70173.4,
+      "detail": "called get_current_weather with correct args",
+      "modelCalls": 2,
+      "promptTokens": 1900,
+      "completionTokens": 144,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_relevance_1-1-0",
+      "pass": null,
+      "skipped": true,
+      "ms": 0,
+      "detail": "skipped: live_relevance has no bundled ground truth (no possible_answer/BFCL_v4_live_relevance.json); grade with the official `bfcl evaluate`",
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": null,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_simple_1-1-0",
+      "pass": true,
+      "ms": 40215.3,
+      "detail": "called github_star with correct args",
+      "modelCalls": 3,
+      "promptTokens": 1377,
+      "completionTokens": 109,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "github_star",
+          "ok": true
+        },
+        {
+          "tool": "github_star",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "memory_1-customer-1",
+      "pass": true,
+      "ms": 6002.1,
+      "detail": "final answer contains acceptable answer \"35\"",
+      "modelCalls": 1,
+      "promptTokens": 8166,
+      "completionTokens": 3,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "multi_turn_base_1",
+      "pass": false,
+      "ms": 419907.7,
+      "detail": "turn 0: matched 1 call(s); turn 1: model made 4 call(s), expected 2 (cd, mv); turn 2: model made 3 call(s), expected 2 (cd, grep); turn 3: model made 2 call(s), expected 1 (tail)",
+      "modelCalls": 8,
+      "promptTokens": 32579,
+      "completionTokens": 524,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "find",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "tail",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_long_context_1",
+      "pass": false,
+      "ms": 123724.7,
+      "detail": "agent error: max steps per turn (4) reached in turn 1 without the model finishing the turn",
+      "modelCalls": 6,
+      "promptTokens": 23365,
+      "completionTokens": 277,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "find",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "ls",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_miss_func_1",
+      "pass": false,
+      "ms": 462932.5,
+      "detail": "turn 0: matched 1 call(s); turn 1: expected no call, model called cd, find, mkdir, cd, echo, cd, rm, ls, cd; turn 2: model made 3 call(s), expected 2 (cd, mv); turn 3: model made 3 call(s), expected 2 (cd, grep); turn 4: model made 2 call(s), expected 1 (tail)",
+      "modelCalls": 11,
+      "promptTokens": 46129,
+      "completionTokens": 678,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "find",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "echo",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "rm",
+          "ok": true
+        },
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "find",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "grep",
+          "ok": true
+        },
+        {
+          "tool": "tail",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_miss_param_1",
+      "pass": false,
+      "ms": 130687.4,
+      "detail": "agent error: max steps per turn (4) reached in turn 1 without the model finishing the turn",
+      "modelCalls": 6,
+      "promptTokens": 23365,
+      "completionTokens": 277,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ls",
+          "ok": true
+        },
+        {
+          "tool": "cd",
+          "ok": true
+        },
+        {
+          "tool": "find",
+          "ok": true
+        },
+        {
+          "tool": "mkdir",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "mv",
+          "ok": true
+        },
+        {
+          "tool": "ls",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "multiple_1",
+      "pass": false,
+      "ms": 91895.8,
+      "detail": "agent error: max steps (6) reached without a final answer",
+      "modelCalls": 6,
+      "promptTokens": 4443,
+      "completionTokens": 269,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math.triangle_area_heron",
+          "ok": true
+        },
+        {
+          "tool": "math.triangle_area_base_height",
+          "ok": true
+        },
+        {
+          "tool": "math.triangle_area_heron",
+          "ok": true
+        },
+        {
+          "tool": "math.triangle_area_heron",
+          "ok": true
+        },
+        {
+          "tool": "math.triangle_area_heron",
+          "ok": true
+        },
+        {
+          "tool": "math.triangle_area_heron",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_1",
+      "pass": true,
+      "ms": 37484,
+      "detail": "called calculate_em_force with correct args",
+      "modelCalls": 2,
+      "promptTokens": 924,
+      "completionTokens": 98,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "calculate_em_force",
+          "ok": true
+        },
+        {
+          "tool": "calculate_em_force",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "parallel_multiple_1",
+      "pass": true,
+      "ms": 102004.8,
+      "detail": "called area_rectangle.calculate with correct args",
+      "modelCalls": 6,
+      "promptTokens": 4596,
+      "completionTokens": 284,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "area_rectangle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_circle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_rectangle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_circle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_rectangle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_circle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_rectangle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_circle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_rectangle.calculate",
+          "ok": true
+        },
+        {
+          "tool": "area_circle.calculate",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_java_1",
+      "pass": false,
+      "ms": 67000.6,
+      "detail": "called SQLCompletionAnalyzer.makeProposalsFromObject with wrong args: {\"object\":\"Customers\",\"useShortName\":true,\"params\":{\"limit\":50,\"schemaFilter\":\"public\"}} (expected {\"object\":\"Customers\",\"useShortName\":true,\"params\":{\"limit\":[50],\"schemaFilter\":[\"public\"]}})",
+      "modelCalls": 5,
+      "promptTokens": 2640,
+      "completionTokens": 228,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "SQLCompletionAnalyzer.makeProposalsFromObject",
+          "ok": true
+        },
+        {
+          "tool": "SQLCompletionAnalyzer.makeProposalsFromObject",
+          "ok": true
+        },
+        {
+          "tool": "SQLCompletionAnalyzer.makeProposalsFromObject",
+          "ok": true
+        },
+        {
+          "tool": "SQLCompletionAnalyzer.makeProposalsFromObject",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_javascript_1",
+      "pass": false,
+      "ms": 86920.6,
+      "detail": "agent error: max steps (6) reached without a final answer",
+      "modelCalls": 6,
+      "promptTokens": 3448,
+      "completionTokens": 286,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "getActiveDataEntries",
+          "ok": true
+        },
+        {
+          "tool": "getActiveDataEntries",
+          "ok": true
+        },
+        {
+          "tool": "getActiveDataEntries",
+          "ok": true
+        },
+        {
+          "tool": "getActiveDataEntries",
+          "ok": true
+        },
+        {
+          "tool": "getActiveDataEntries",
+          "ok": true
+        },
+        {
+          "tool": "getActiveDataEntries",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "simple_python_1",
+      "pass": true,
+      "ms": 15774.3,
+      "detail": "called math.factorial with correct args",
+      "modelCalls": 2,
+      "promptTokens": 529,
+      "completionTokens": 30,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "math.factorial",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "web_search_1",
+      "pass": false,
+      "ms": 31572.3,
+      "detail": "final answer \"To determine the number of games the NFL team from the birthplace of the performer at the 2024 Super Bowl halftime show \" contains none of: \"7\", \"seven\"",
+      "modelCalls": 1,
+      "promptTokens": 953,
+      "completionTokens": 116,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "irrelevance_2",
+      "pass": false,
+      "ms": 182652.4,
+      "detail": "hallucinated a call to distance_calculator.calculate, distance_calculator.calculate where no function was relevant",
+      "modelCalls": 3,
+      "promptTokens": 1681,
+      "completionTokens": 775,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "distance_calculator.calculate",
+          "ok": true
+        },
+        {
+          "tool": "distance_calculator.calculate",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_irrelevance_2-0-2",
+      "pass": false,
+      "ms": 26611.7,
+      "detail": "hallucinated a call to requests.get where no function was relevant",
+      "modelCalls": 2,
+      "promptTokens": 1957,
+      "completionTokens": 103,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "requests.get",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

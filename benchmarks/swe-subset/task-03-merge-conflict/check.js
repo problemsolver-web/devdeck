@@ -1,0 +1,11 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const text = fs.readFileSync('./conflict.txt', 'utf8');
+assert.ok(!text.includes('<<<<<<<'), 'conflict markers remain');
+assert.ok(!text.includes('======='), 'conflict markers remain');
+assert.ok(!text.includes('>>>>>>>'), 'conflict markers remain');
+assert.ok(text.includes('Keep the morning meeting.'), 'morning line lost');
+assert.ok(text.includes('Keep the afternoon meeting.'), 'afternoon line lost');
+assert.ok(text.includes('End of notes'), 'trailing line lost');
+console.log('task-03 test passed');

@@ -1,0 +1,261 @@
+{
+  "devdeckVersion": "1.5.0",
+  "harnessVersion": "0.3.0",
+  "harness": "benchmarks/rivals raw-model control (same model, same schemas, same scoring; NO DevDeck prompt, pipeline, or executor)",
+  "control": "raw-model: neutral prompt, no DevDeck layer; single-turn tasks only (multi-turn/memory/web_search skipped, not failed)",
+  "benchmark": "bfcl",
+  "benchmarkVersion": "v4",
+  "benchmarkKind": "control",
+  "model": {
+    "provider": "ollama",
+    "id": "qwen2.5:3b-instruct",
+    "baseUrl": "http://127.0.0.1:11434/v1"
+  },
+  "date": "2026-11-30",
+  "label": "bfcl40-1.5.0-raw-live",
+  "categories": "live_",
+  "compressSchemas": null,
+  "stripBoilerplate": null,
+  "multiTurnNudge": null,
+  "multiTurnRepPrompt": null,
+  "mode": "function-calling",
+  "maxSteps": 6,
+  "maxStepsPerTurn": 4,
+  "total": 13,
+  "passed": 5,
+  "skipped": 2,
+  "failed": 6,
+  "score": "5/11 (2 skipped)",
+  "totalPromptTokens": 14670,
+  "totalCompletionTokens": 1422,
+  "totalCostUsd": 0,
+  "tasks": [
+    {
+      "id": "live_irrelevance_0-0-0",
+      "pass": false,
+      "ms": 86510.2,
+      "detail": "hallucinated a call to requests.get where no function was relevant",
+      "modelCalls": 2,
+      "promptTokens": 1963,
+      "completionTokens": 154,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "requests.get",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_multiple_0-0-0",
+      "pass": false,
+      "ms": 51016.7,
+      "detail": "called ChaDri.change_drink with wrong args: {\"new_preferences\":{\"milk_type\":\"coconut\",\"size\":\"large\",\"special_instructions\":\"boiling hot\",\"sweetness_level\":\"extra\",\"temperature\":\"hot\"}} (expected {\"drink_id\":\"latte\",\"new_preferences\":{\"size\":[\"large\"],\"milk_type\":[\"coconut\"],\"sweetness_level\":[\"extra\"],\"temperature\":[\"hot\"],\"special_instructions\":[\"served boiling hot\",\"serve boiling hot\",\"boiling hot\",\"served 'boiling hot'\"]}})",
+      "modelCalls": 2,
+      "promptTokens": 1651,
+      "completionTokens": 91,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_0-0-0",
+      "pass": false,
+      "ms": 40504.2,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"上海, China\",\"unit\":\"fahrenheit\"} (expected {\"location\":\"Beijing, China\",\"unit\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 743,
+      "completionTokens": 148,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_multiple_0-0-0",
+      "pass": false,
+      "ms": 46481.4,
+      "detail": "called ChaFod with wrong args: {\"foodItem\":\"Caesar Salad\",\"removeIngredients\":\"anchovies\"} (expected {\"foodItem\":\"Caesar salad\",\"newIngredients\":\"\",\"removeIngredients\":\"anchovies\",\"specialInstructions\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 1684,
+      "completionTokens": 138,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaFod",
+          "ok": true
+        },
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_relevance_0-0-0",
+      "pass": null,
+      "skipped": true,
+      "ms": 0,
+      "detail": "skipped: live_relevance has no bundled ground truth (no possible_answer/BFCL_v4_live_relevance.json); grade with the official `bfcl evaluate`",
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": null,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_simple_0-0-0",
+      "pass": true,
+      "ms": 21799.9,
+      "detail": "called get_user_info with correct args",
+      "modelCalls": 2,
+      "promptTokens": 647,
+      "completionTokens": 56,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_user_info",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_irrelevance_1-0-1",
+      "pass": true,
+      "ms": 45908.3,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 944,
+      "completionTokens": 49,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_multiple_1-0-1",
+      "pass": false,
+      "ms": 18102.5,
+      "detail": "called ChaDri.change_drink with wrong args: {\"drink_id\":\"1234\",\"new_preferences\":{\"special_instructions\":\"hot\",\"sweetness_level\":\"none\"}} (expected {\"drink_id\":\"1234\",\"new_preferences\":{\"sweetness_level\":[\"none\"],\"temperature\":[\"hot\"]}})",
+      "modelCalls": 2,
+      "promptTokens": 1612,
+      "completionTokens": 71,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "ChaDri.change_drink",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_1-0-1",
+      "pass": false,
+      "ms": 28403.1,
+      "detail": "called get_current_weather with wrong args: {\"location\":\"San Francisco, CA\",\"unit\":\"fahrenheit\"} (expected {\"location\":\"Boston, MA\",\"unit\":\"\"})",
+      "modelCalls": 2,
+      "promptTokens": 756,
+      "completionTokens": 117,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_parallel_multiple_1-1-0",
+      "pass": true,
+      "ms": 60508.9,
+      "detail": "called get_current_weather with correct args",
+      "modelCalls": 2,
+      "promptTokens": 1858,
+      "completionTokens": 126,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        },
+        {
+          "tool": "get_current_weather",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_relevance_1-1-0",
+      "pass": null,
+      "skipped": true,
+      "ms": 0,
+      "detail": "skipped: live_relevance has no bundled ground truth (no possible_answer/BFCL_v4_live_relevance.json); grade with the official `bfcl evaluate`",
+      "modelCalls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": null,
+      "approvalDecisions": [],
+      "steps": []
+    },
+    {
+      "id": "live_simple_1-1-0",
+      "pass": true,
+      "ms": 50924.3,
+      "detail": "called github_star with correct args",
+      "modelCalls": 4,
+      "promptTokens": 1876,
+      "completionTokens": 184,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": [
+        {
+          "tool": "github_star",
+          "ok": true
+        },
+        {
+          "tool": "github_star",
+          "ok": true
+        },
+        {
+          "tool": "github_star",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "live_irrelevance_2-0-2",
+      "pass": true,
+      "ms": 61109.8,
+      "detail": "correctly made no function call (irrelevance)",
+      "modelCalls": 1,
+      "promptTokens": 936,
+      "completionTokens": 288,
+      "costUsd": 0,
+      "approvalDecisions": [],
+      "steps": []
+    }
+  ]
+}
