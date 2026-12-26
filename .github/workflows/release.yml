@@ -28,11 +28,12 @@ jobs:
       - run: npm test
       - run: npm run dist
       - name: Sign installer (only when the signing secret is set)
-        if: ${{ secrets.CERT_PASSWORD != '' }}
+        if: ${{ env.CERT_PASSWORD != '' }}
         run: |
-          signtool sign /f $env:CERT_PATH /p "${{ secrets.CERT_PASSWORD }}" /tr http://timestamp.digicert.com /td sha256 /fd sha256 dist\DevDeck-Setup-*.exe
+          signtool sign /f $env:CERT_PATH /p "$env:CERT_PASSWORD" /tr http://timestamp.digicert.com /td sha256 /fd sha256 dist\DevDeck-Setup-*.exe
         env:
           CERT_PATH: ${{ secrets.CERT_PATH }}
+          CERT_PASSWORD: ${{ secrets.CERT_PASSWORD }}
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
