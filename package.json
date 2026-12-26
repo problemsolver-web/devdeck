@@ -5,7 +5,7 @@
   },
   "build": {
     "appId": "com.devdeck.app",
-    "copyright": "Copyright \u00a9 2026 Polash",
+    "copyright": "Copyright © 2026 Polash",
     "directories": {
       "output": "dist"
     },
@@ -43,10 +43,10 @@
   "dependencies": {
     "ws": "^8.18.0"
   },
-  "description": "DevDeck \u2014 an open-source AI desktop app for Windows. A Muse-style desktop shell with a built-in assistant, PC control, a localhost bridge, and a pluggable AI provider system. Bring your own provider; DevDeck does not include Muse AI.",
+  "description": "DevDeck — an open-source AI desktop app for Windows. A Muse-style desktop shell with a built-in assistant, PC control, a localhost bridge, and a pluggable AI provider system. Bring your own provider; DevDeck does not include Muse AI.",
   "devDependencies": {
     "electron": "^33.0.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^26.18.0"
   },
   "homepage": "https://github.com/problemsolver-web/devdeck#readme",
   "keywords": [
