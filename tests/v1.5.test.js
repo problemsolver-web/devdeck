@@ -241,6 +241,9 @@ test('1.5 fix-error: tailLines returns the last N lines with numbers; extractFil
   assert.deepEqual(refs[0], { file: '/home/u/repo/src/add.js', line: 2, column: 10 });
   assert.deepEqual(refs[1], { file: '/home/u/repo/tests/add.test.js', line: 7, column: 12 });
   assert.deepEqual(dataTools.extractFileRefs('no trace here'), []);
+  // Windows stack traces: drive-letter colon + 8.3 short names.
+  const winRefs = dataTools.extractFileRefs('    at add (C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\x\\src\\add.js:1:24)');
+  assert.deepEqual(winRefs[0], { file: 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\x\\src\\add.js', line: 1, column: 24 });
 });
 
 test('1.5 fix-error e2e: log tail -> file:line refs -> patch -> tests green -> checkpoint restores the original', async () => {
@@ -312,12 +315,24 @@ test('1.5 lint-run e2e: the allowlisted command runs and a non-zero exit is a re
   const bin = scratch();
   try {
     fs.writeFileSync(path.join(dir, '.eslintrc.json'), JSON.stringify({}));
-    fs.writeFileSync(path.join(bin, 'eslint'), '#!/bin/sh\necho "src/a.js: fake violation at line 1"\nexit 1\n');
-    fs.chmodSync(path.join(bin, 'eslint'), 0o755);
+    // Fake linter: a shell script on POSIX; on Windows a Node script
+    // run with the current Node binary (a #!/bin/sh fixture cannot
+    // execute there — found by the first Windows release run).
+    const isWin = process.platform === 'win32';
+    let fakeCmd; let fakeArgs;
+    if (isWin) {
+      const script = path.join(bin, 'eslint.js');
+      fs.writeFileSync(script, 'console.log("src/a.js: fake violation at line 1"); process.exit(1);\n');
+      fakeCmd = process.execPath; fakeArgs = [script];
+    } else {
+      fs.writeFileSync(path.join(bin, 'eslint'), '#!/bin/sh\necho "src/a.js: fake violation at line 1"\nexit 1\n');
+      fs.chmodSync(path.join(bin, 'eslint'), 0o755);
+      fakeCmd = path.join(bin, 'eslint'); fakeArgs = [];
+    }
     const detected = workflows.detectLinter(fs.readdirSync(dir), '');
     assert.equal(detected.linter, 'eslint');
     const cmd = workflows.lintCommand(detected.linter, 'lint', '.');
-    const r = await runCmd(path.join(bin, cmd.binary), cmd.args, { cwd: dir });
+    const r = await runCmd(fakeCmd, fakeArgs.concat(cmd.args), { cwd: dir });
     assert.equal(r.code, 1, 'a linter that finds violations exits non-zero — that is the result');
     assert.match(r.stdout, /fake violation/);
     // No linter binary on PATH: the honest error path (ENOENT).

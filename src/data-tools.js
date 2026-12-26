@@ -279,13 +279,14 @@
     var refs = [];
     var seen = {};
     // file.js:12, file.py:12:3, C:\path\file.js:12, /abs/path/file.ts:4:10
-    var re = /([A-Za-z0-9_.\/\\\-]+\.(?:js|jsx|ts|tsx|mjs|cjs|py|java|rb|go|rs|cs|php|lua))(?:\:(\d+))?(?:\:(\d+))?/g;
+    // Windows paths need the drive-letter colon and ~ (8.3 short
+    // names like RUNNER~1) inside the file part — without them a
+    // stack trace from C:\Users\RUNNER~1\... matched only from the
+    // "1" onward (found by the first Windows release-workflow run).
+    var re = /((?:[A-Za-z]:)?[A-Za-z0-9_.\/\\~\-]+\.(?:js|jsx|ts|tsx|mjs|cjs|py|java|rb|go|rs|cs|php|lua))(?:\:(\d+))?(?:\:(\d+))?/g;
     var m;
     while ((m = re.exec(s)) !== null) {
       var file = m[1];
-      // Skip the file part of a Windows drive letter (C:\...) — the
-      // regex above would otherwise catch "C" as nothing; the drive
-      // is part of the path here, so keep it as-is.
       var line = m[2] ? parseInt(m[2], 10) : null;
       var col = m[3] ? parseInt(m[3], 10) : null;
       var key = file + ':' + line + ':' + col;

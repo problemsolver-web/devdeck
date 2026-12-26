@@ -11,7 +11,12 @@ machine (Asia/Dhaka, 2026-11-28 for v1.0.0 work).
   `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), bug/feature issue
   templates with a private-security contact link, expanded
   `CONTRIBUTING.md` (setup, tests, good-first-issue funnel), and
-  README status/security-model updates. No app behaviour change.
+  README status/security-model updates.
+- Windows fix from the first release-workflow run (343/346 tests on
+  Windows): `extractFileRefs` now parses Windows stack-trace paths
+  (drive-letter colon, `~` in 8.3 short names like `RUNNER~1`)
+  instead of matching from mid-path; the lint-run e2e test fixture
+  is portable to Windows.
 ## [1.8.4] — 2026-12-21
 
 Speed release: in function-calling mode the system prompt no longer
