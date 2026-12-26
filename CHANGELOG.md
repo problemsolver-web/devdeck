@@ -19,6 +19,8 @@ machine (Asia/Dhaka, 2026-11-28 for v1.0.0 work).
   is portable to Windows. Also removed `"sign": null` from the
   electron-builder config, which builder 26.18's schema rejects —
   the Windows installer build had never actually run before.
+  Release workflow now passes `--publish never` (implicit tag
+  publishing failed without GH_TOKEN after the installer built).
 ## [1.8.4] — 2026-12-21
 
 Speed release: in function-calling mode the system prompt no longer

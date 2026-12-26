@@ -26,7 +26,10 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
-      - run: npm run dist
+      - # --publish never: on a tag electron-builder otherwise tries
+        # implicit GitHub publishing and fails without GH_TOKEN;
+        # this workflow uploads the installer as an artifact only.
+        run: npm run dist -- --publish never
       - name: Sign installer (only when the signing secret is set)
         if: ${{ env.CERT_PASSWORD != '' }}
         run: |
