@@ -2,14 +2,15 @@
 
 ![DevDeck](https://img.shields.io/badge/DevDeck-1.8.4-0650FE)
 ![Platform](https://img.shields.io/badge/platform-Windows-blue)
-![Electron](https://img.shields.io/badge/Electron-33-blueviolet)
+![Electron](https://img.shields.io/badge/Electron-45-blueviolet)
+[![CI](https://github.com/problemsolver-web/devdeck/actions/workflows/ci.yml/badge.svg)](https://github.com/problemsolver-web/devdeck/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 > **DevDeck is an open-source AI desktop app for Windows** — a clean, Muse-style desktop shell with a built-in assistant that does things on your PC when you ask it to in plain words.
 
 ![DevDeck screenshot](docs/screenshot.png)
 
-**GitHub:** this repo lives at `github.com/problemsolver-web/devdeck` (username confirmed 2026-11-29).
+**Status:** 1.8.4, public open source (MIT) since December 2026, maintained by a single maintainer. The Windows installer is not code-signed yet and a clean-machine Windows install test is still on the checklist — see [Honest status and roadmap](#honest-status-and-roadmap). Contributions are welcome: start with [CONTRIBUTING.md](CONTRIBUTING.md) and the `good first issue` label.
 
 ---
 
@@ -291,7 +292,7 @@ devdeck/
 ├── benchmarks/             # Own 12-task benchmark + SWE-style subset (v1.2)
 │   ├── devdeck-bench/      # DevDeck Bench, 32 tasks (v1.5)
 │   └── rivals/             # Rival-agent harness, BFCL v4 (v1.4)
-├── tests/                  # node:test suite — `npm test` (239 tests, 1.8.0)
+├── tests/                  # node:test suite — `npm test` (346 tests, 1.8.4)
 ├── scripts/
 │   ├── windows-sandbox.ps1         # Launch Windows Sandbox (v1.0)
 │   ├── install-scheduled-task.ps1  # Windows Scheduled Task for routines (v1.0)
@@ -326,19 +327,21 @@ devdeck/
 │   ├── icon.png            # 512×512 icon
 │   └── icon.ico            # Windows icon (generated from icon.png)
 ├── .github/
-│   ├── ISSUE_TEMPLATE.md
+│   ├── ISSUE_TEMPLATE/     # bug / feature templates + private-security link
 │   ├── PULL_REQUEST_TEMPLATE.md
 │   └── workflows/
 │       ├── ci.yml          # CI: check, test, headless smoke test
 │       └── release.yml     # Release: build + upload installer (1.8.0)
 ├── CONTRIBUTING.md
+├── CODE_OF_CONDUCT.md      # Contributor Covenant 2.1
+├── SECURITY.md             # vulnerability reporting + security model
 └── LICENSE                 # MIT
 ```
 
-## What 1.8.0 does not yet do (roadmap, honestly labelled)
-- **Windows Sandbox execution inside DevDeck** — 1.8.0 has a Sandbox mode, a launcher script, and a refusal to run host commands in that mode, but DevDeck does not itself run commands inside the Sandbox (docs/SECURITY.md §1, §10).
-- **True always-on / cloud agent** — 1.8.0 keeps tray + `--daemon` + `--run-scheduled`, so DevDeck can stay resident and run scheduled routines. There is still no Windows service and no cloud always-on agent: that needs a server/VPS, which DevDeck does not run.
-- **Official SWE-bench** — 1.8.0 ships its own 12-task benchmark (12/12) and a DevDeck-constructed 5-task subset (5/5), but has never run official SWE-bench. See [docs/BENCHMARKS.md](docs/BENCHMARKS.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+## What 1.8.4 does not yet do (roadmap, honestly labelled)
+- **Windows Sandbox execution inside DevDeck** — 1.8.4 has a Sandbox mode, a launcher script, and a refusal to run host commands in that mode, but DevDeck does not itself run commands inside the Sandbox (docs/SECURITY.md §1, §10).
+- **True always-on / cloud agent** — 1.8.4 keeps tray + `--daemon` + `--run-scheduled`, so DevDeck can stay resident and run scheduled routines. There is still no Windows service and no cloud always-on agent: that needs a server/VPS, which DevDeck does not run.
+- **Official SWE-bench** — 1.8.4 ships its own 12-task benchmark (12/12) and a DevDeck-constructed 5-task subset (5/5), but has never run official SWE-bench. See [docs/BENCHMARKS.md](docs/BENCHMARKS.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 - **Signed installer** — sign before distributing; see [docs/SIGNING.md](docs/SIGNING.md) and packaging/winget.yaml.
 - **Direct mouse/keyboard control** — app control is opening and focusing allowed apps only. Raw mouse/keyboard injection is a deliberate safety limit, not a missing feature: injected input cannot be audited and can act outside the approval system. Roadmap note in docs/WHY-DEVDECK.md.
 - **MCP server writes** — DevDeck-as-MCP-server exposes read-only tools only, by design.
@@ -356,9 +359,28 @@ devdeck/
 | Bridge returns "Remote bridge commands are turned off" | Turn on "Allow remote commands" in Settings > Bridge & Pairing. |
 | Bridge approval prompt never appears | DevDeck must be running and its window visible. The request times out after 60 seconds. |
 
+## Security model
+
+DevDeck can act on your PC, so the boundary is the product:
+
+- **Approval before action** — every write, delete, and shell command shows the exact path/command first (plan mode shows the whole plan); "always allow" is session-only and resets on restart.
+- **Default-deny policy** — per-category Read / Edit / Run / Network / App-control rules enforced in the main process, with one-click revoke. Approvals decide *when* DevDeck may act; allowed folders and the hard blocklist (Windows, System32, Program Files, …) decide *where* — changing one never widens the other.
+- **Checkpoints** — files are snapshotted before edit/delete and can be restored.
+- **Localhost-only bridge** — binds `127.0.0.1:49200`, pairing-token auth, rotating 6-digit pairing code with brute-force lockout, remote commands off by default.
+- **Bring your own key** — keys live in OS credential storage (DPAPI on Windows) and go only to the provider URL you configured; no key ships in this repo. Secret redaction and a prompt-injection scanner run over logs, file contents, tool output, and MCP results.
+- **No raw input injection** — app control is allowlist-only with a visible banner; banking/health/messaging/password-manager apps are hard-refused.
+
+Full policy, supported versions, and private vulnerability reporting: [SECURITY.md](SECURITY.md). Each safety claim with its proving test: [docs/SECURITY-PROOF.md](docs/SECURITY-PROOF.md).
+
+## Honest status and roadmap
+
+- **Current release:** 1.8.4 (346 tests, `npm test`; CI on GitHub). Public since December 2026 — a young project with a single maintainer, no user-count or popularity claims.
+- **Known gaps:** unsigned installer (signing prep in [docs/SIGNING.md](docs/SIGNING.md)), clean-machine Windows 10/11 install test still on [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md), Windows Sandbox execution inside DevDeck not yet implemented (host commands are refused in that mode), official SWE-bench not measured, multi-turn tool use is the weakest measured area (see [docs/BENCHMARKS.md](docs/BENCHMARKS.md)).
+- **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md) and the labelled gaps above; open work is tracked as GitHub issues (`good first issue` / `help wanted`).
+
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Please read the ground rules there — especially: no fake Muse integrations, no secrets in code, PC control stays safe, and the bridge stays localhost-only.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, the PR process, and good-first-issue guidance, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Please read the ground rules there — especially: no fake Muse integrations, no secrets in code, PC control stays safe, and the bridge stays localhost-only. Security problems: [SECURITY.md](SECURITY.md), never a public issue.
 
 ## License
 
