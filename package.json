@@ -29,7 +29,6 @@
       "artifactName": "DevDeck-Setup-${version}.${ext}",
       "icon": "assets/icon.ico",
       "signAndEditExecutable": false,
-      "sign": null,
       "target": [
         {
           "arch": [

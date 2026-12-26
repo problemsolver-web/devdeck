@@ -16,7 +16,9 @@ machine (Asia/Dhaka, 2026-11-28 for v1.0.0 work).
   Windows): `extractFileRefs` now parses Windows stack-trace paths
   (drive-letter colon, `~` in 8.3 short names like `RUNNER~1`)
   instead of matching from mid-path; the lint-run e2e test fixture
-  is portable to Windows.
+  is portable to Windows. Also removed `"sign": null` from the
+  electron-builder config, which builder 26.18's schema rejects —
+  the Windows installer build had never actually run before.
 ## [1.8.4] — 2026-12-21
 
 Speed release: in function-calling mode the system prompt no longer
