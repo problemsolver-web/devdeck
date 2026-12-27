@@ -38,7 +38,7 @@ jobs:
           CERT_PATH: ${{ secrets.CERT_PATH }}
           CERT_PASSWORD: ${{ secrets.CERT_PASSWORD }}
       - name: Upload installer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: DevDeck-Setup-${{ github.ref_name }}
           path: dist/DevDeck-Setup-*.exe
