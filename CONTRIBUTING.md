@@ -75,6 +75,25 @@ npm test         # node:test suite in tests/
 5. The maintainer reviews and merges. Silence is not approval; if a
    PR sits for two weeks, ping it once.
 
+### PR security gate (enforced)
+
+Every PR — including Dependabot and other bots — is treated as
+hostile until proven otherwise. The `protect-main` branch ruleset
+enforces: changes land via PR, 1 approving review, code-owner
+review for security-sensitive paths (`.github/CODEOWNERS`), review
+threads resolved, and required status checks green on the head
+commit (`test`, `audit`, `secrets`/gitleaks, `CodeQL`). Before
+merging, the maintainer completes the security checklist in the PR
+template: line-by-line diff review, secret scan, dependency and
+lockfile audit (new deps, install scripts, and binary blobs are red
+flags), hidden-behaviour check (obfuscated code, new network/env/
+file access, workflow changes), and scope check against the linked
+issue. When in doubt, the PR is held, not merged to be polite or
+fast. The repository admin retains a ruleset bypass so the solo
+maintainer's direct-push workflow is not locked out; the bypass is
+for the maintainer's own verified commits, never a shortcut around
+reviewing someone else's PR.
+
 ## Ground rules
 
 - **No fake integrations.** Do not add a Muse API endpoint, a Muse
