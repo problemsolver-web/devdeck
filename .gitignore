@@ -14,3 +14,12 @@ devdeck-store.json
 !.env.example
 *.pem
 *.key
+
+.npmrc
+id_rsa*
+*.ppk
+credentials.json
+.devdeck/
+checkpoints/
+devdeck-memory/
+__pycache__/
