@@ -41,7 +41,7 @@
     "afterPack": "scripts/after-pack.js"
   },
   "dependencies": {
-    "ws": "^8.18.0"
+    "ws": "^8.23.4"
   },
   "description": "DevDeck — an open-source AI desktop app for Windows. A Muse-style desktop shell with a built-in assistant, PC control, a localhost bridge, and a pluggable AI provider system. Bring your own provider; DevDeck does not include Muse AI.",
   "devDependencies": {
