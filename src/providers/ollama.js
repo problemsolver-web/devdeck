@@ -19,6 +19,9 @@
     needsKey: false,
     chat: async function (messages, options) {
       var opts = options || {};
+      if (window.DevDeckProviders.canProxy()) {
+        return window.DevDeckProviders.proxyChat('ollama', messages, opts);
+      }
       var baseUrl = String(opts.baseUrl || 'http://127.0.0.1:11434/v1').replace(/\/+$/, '');
       // The Settings base URL field is shared with the OpenAI provider, so
       // only use it here when it points at localhost; otherwise default.

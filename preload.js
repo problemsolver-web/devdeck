@@ -42,6 +42,9 @@ contextBridge.exposeInMainWorld('devdeck', {
     getStatus: () => ipcRenderer.invoke('bridge:get-status'),
     setSettings: (settings) => ipcRenderer.invoke('bridge:set-settings', settings),
     rotateCode: () => ipcRenderer.invoke('bridge:rotate-code'),
+    revealPairingCode: () => ipcRenderer.invoke('bridge:reveal-pairing-code'),
+    copyToken: () => ipcRenderer.invoke('bridge:copy-token'),
+    revokeClient: (id) => ipcRenderer.invoke('bridge:revoke-client', id),
     rotateToken: () => ipcRenderer.invoke('bridge:rotate-token'),
     revokePairing: () => ipcRenderer.invoke('bridge:revoke-pairing'),
     getLog: () => ipcRenderer.invoke('bridge:get-log'),
@@ -96,8 +99,9 @@ contextBridge.exposeInMainWorld('devdeck', {
     setDomains: (domains) => ipcRenderer.invoke('webfetch:set-domains', domains)
   },
 
-  // v1.0: API key in OS credential storage (safeStorage). Never in
-  // localStorage, never logged. Returns { key, stored, encrypted }.
+  // API key in OS credential storage (safeStorage). The renderer
+  // only ever sees status ({ stored, encrypted, keyMasked }); chat
+  // goes through provider.chat and main attaches the key itself.
   secureKey: {
     get: () => ipcRenderer.invoke('secure-key:get'),
     set: (key) => ipcRenderer.invoke('secure-key:set', key),
@@ -118,6 +122,12 @@ contextBridge.exposeInMainWorld('devdeck', {
     onRunNow: (cb) => ipcRenderer.on('scheduler:run-now', () => cb())
   },
   appFlags: () => ipcRenderer.invoke('app:flags'),
+
+  // Provider chat proxy: main validates the destination and
+  // attaches the stored API key; it never enters the renderer.
+  provider: {
+    chat: (payload) => ipcRenderer.invoke('provider:chat', payload)
+  },
 
   // v2: global hotkey + quick overlay window.
   hotkey: {

@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, Menu, shell, dialog, globalShortcut, Tray, nativeImage, desktopCapturer } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, shell, dialog, globalShortcut, Tray, nativeImage, desktopCapturer, session, clipboard, safeStorage } = require('electron');
+const { pathToFileURL } = require('url');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -20,6 +21,7 @@ const prReview = require('./src/pr-review');
 const devWorkflows = require('./src/dev-workflows');
 const apiRequest = require('./src/api-request');
 const pcTask = require('./src/pc-task');
+const security = require('./src/security');
 
 // DevDeck main process.
 //
@@ -46,6 +48,14 @@ function readStore() {
     // A corrupt/hand-edited store (null, array, string) must not
     // crash every caller that does store.pcSettings etc.
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    // Pairing master token at rest: stored safeStorage-encrypted
+    // ('enc:' prefix, same scheme as the API key). Decrypt for
+    // in-memory use; if decryption is unavailable the ciphertext is
+    // left in place and token checks simply fail closed.
+    const tok = parsed.pairing && parsed.pairing.token;
+    if (typeof tok === 'string' && tok.startsWith('enc:') && secureKeyAvailable()) {
+      try { parsed.pairing.token = safeStorage.decryptString(Buffer.from(tok.slice(4), 'base64')); } catch { /* fail closed */ }
+    }
     return parsed;
   } catch {
     return {};
@@ -61,8 +71,18 @@ function writeStore(data) {
     // existing files too (the mode option only applies on create).
     // Atomic: write a temp file and rename, so a crash mid-write
     // cannot corrupt the store (which holds the bridge token).
+    // Encrypt the pairing master token before it touches disk when
+    // OS encryption is available (per-client tokens are already
+    // stored only as hashes). Plaintext fallback keeps the 0600
+    // file mode below and is reported in bridge status.
+    let toWrite = data;
+    const tok = data && data.pairing && data.pairing.token;
+    if (typeof tok === 'string' && tok && !tok.startsWith('enc:') && secureKeyAvailable()) {
+      toWrite = JSON.parse(JSON.stringify(data));
+      toWrite.pairing.token = 'enc:' + safeStorage.encryptString(tok).toString('base64');
+    }
     const tmpPath = storePath + '.tmp-' + process.pid;
-    fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), { encoding: 'utf8', mode: 0o600 });
+    fs.writeFileSync(tmpPath, JSON.stringify(toWrite, null, 2), { encoding: 'utf8', mode: 0o600 });
     fs.renameSync(tmpPath, storePath);
     try { fs.chmodSync(storePath, 0o600); } catch {}
     return true;
@@ -80,6 +100,70 @@ const APP_VERSION = (() => {
 
 let mainWindow = null;
 let quickWindow = null;
+
+// ---------------------------------------------------------------------------
+// IPC trust boundary. The renderer renders model output and file
+// content, so it is treated as untrusted: EVERY ipcMain handler is
+// registered through handleIpc/onIpc, which refuse any call that
+// does not come from the main window's main frame showing the exact
+// app file URL (the quick overlay may only use its two channels).
+// A navigated-away page, a subframe, or another window gets nothing.
+// ---------------------------------------------------------------------------
+const MAIN_PAGE_URL = pathToFileURL(path.join(__dirname, 'src', 'index.html')).href;
+const QUICK_PAGE_URL = pathToFileURL(path.join(__dirname, 'src', 'quick.html')).href;
+const QUICK_CHANNELS = new Set(['quick:submit', 'quick:hide']);
+function trustedSendersFor(channel) {
+  const out = [];
+  if (mainWindow && !mainWindow.isDestroyed()) out.push({ webContentsId: mainWindow.webContents.id, url: MAIN_PAGE_URL });
+  if (QUICK_CHANNELS.has(channel) && quickWindow && !quickWindow.isDestroyed()) {
+    out.push({ webContentsId: quickWindow.webContents.id, url: QUICK_PAGE_URL });
+  }
+  return out;
+}
+function handleIpc(channel, handler) {
+  ipcMain.handle(channel, (event, ...args) => {
+    if (!security.isTrustedIpcSender(event, trustedSendersFor(channel))) {
+      console.warn('DevDeck: refused IPC from untrusted sender on', channel);
+      return { ok: false, error: 'Refused: untrusted IPC sender.' };
+    }
+    return handler(event, ...args);
+  });
+}
+function onIpc(channel, handler) {
+  ipcMain.on(channel, (event, ...args) => {
+    if (!security.isTrustedIpcSender(event, trustedSendersFor(channel))) return;
+    handler(event, ...args);
+  });
+}
+// Native confirmation for security-widening changes. A dialog drawn
+// by the OS/main process cannot be clicked or spoofed by renderer
+// content, unlike an in-page prompt. Default button is Cancel.
+async function confirmNative(title, detail) {
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  try {
+    const { response } = await dialog.showMessageBox(mainWindow, {
+      type: 'warning', title: 'DevDeck security', message: title, detail,
+      buttons: ['Cancel', 'Allow'], defaultId: 0, cancelId: 0, noLink: true
+    });
+    return response === 1;
+  } catch { return false; }
+}
+// Navigation lock for both windows: the app page may not navigate
+// anywhere, open windows, or attach webviews. http/https/mailto
+// links open in the system browser; every other scheme is dropped.
+function lockWindow(win, pageUrl) {
+  const wc = win.webContents;
+  const guard = (event, url) => { if (url !== pageUrl) event.preventDefault(); };
+  wc.on('will-navigate', guard);
+  wc.on('will-redirect', guard);
+  wc.on('will-attach-webview', (event) => event.preventDefault());
+  wc.setWindowOpenHandler(({ url }) => {
+    try {
+      if (['http:', 'https:', 'mailto:'].includes(new URL(url).protocol)) shell.openExternal(url);
+    } catch { /* unparseable URL: do not open */ }
+    return { action: 'deny' };
+  });
+}
 // v1.0: one-click Pause/Takeover for app control. When paused, no
 // open-app or run-command action executes, in any client.
 let controlPaused = false;
@@ -219,10 +303,12 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true
+      sandbox: true,
+      webviewTag: false,
+      navigateOnDragDrop: false
     }
   });
-
+  lockWindow(mainWindow, MAIN_PAGE_URL);
   mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
   if (trayMinimizeEnabled()) createTray();
 
@@ -244,15 +330,6 @@ function createWindow() {
   });
 
   mainWindow.on('closed', () => { mainWindow = null; });
-
-  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    // Only web/mail links leave the app; file:, smb: and custom
-    // protocol handlers must never be triggered by page content.
-    try {
-      if (['http:', 'https:', 'mailto:'].includes(new URL(url).protocol)) shell.openExternal(url);
-    } catch { /* unparseable URL: do not open */ }
-    return { action: 'deny' };
-  });
 }
 
 function createQuickWindow() {
@@ -260,8 +337,9 @@ function createQuickWindow() {
   quickWindow = new BrowserWindow({
     width: 560, height: 200, frame: false, alwaysOnTop: true, skipTaskbar: true,
     resizable: false, show: false, backgroundColor: '#050A14',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: false, navigateOnDragDrop: false }
   });
+  lockWindow(quickWindow, QUICK_PAGE_URL);
   quickWindow.loadFile(path.join(__dirname, 'src', 'quick.html'));
   quickWindow.on('blur', () => { if (quickWindow && !quickWindow.isDestroyed()) quickWindow.hide(); });
   quickWindow.on('closed', () => { quickWindow = null; });
@@ -280,8 +358,8 @@ function registerHotkey(accelOverride) {
     return !!okReg;
   } catch (err) { console.warn('DevDeck: hotkey registration failed', err.message); return false; }
 }
-ipcMain.handle('hotkey:get', () => ({ hotkey: (readStore().hotkey || 'CommandOrControl+Alt+Space') }));
-ipcMain.handle('hotkey:set', (_event, accel) => {
+handleIpc('hotkey:get', () => ({ hotkey: (readStore().hotkey || 'CommandOrControl+Alt+Space') }));
+handleIpc('hotkey:set', (_event, accel) => {
   const next = String(accel || 'CommandOrControl+Alt+Space');
   if (!registerHotkey(next)) {
     registerHotkey(); // restore the previous working hotkey
@@ -292,7 +370,7 @@ ipcMain.handle('hotkey:set', (_event, accel) => {
   if (!writeStore(store)) return fail('Hotkey registered but could not be saved to the DevDeck store.');
   return ok({ hotkey: store.hotkey });
 });
-ipcMain.handle('quick:submit', (_event, text) => {
+handleIpc('quick:submit', (_event, text) => {
   if (quickWindow && !quickWindow.isDestroyed()) quickWindow.hide();
   if (mainWindow && !mainWindow.isDestroyed()) {
     if (mainWindow.isMinimized()) mainWindow.restore();
@@ -301,7 +379,7 @@ ipcMain.handle('quick:submit', (_event, text) => {
   }
   return ok({});
 });
-ipcMain.handle('quick:hide', () => { if (quickWindow && !quickWindow.isDestroyed()) quickWindow.hide(); return ok({}); });
+handleIpc('quick:hide', () => { if (quickWindow && !quickWindow.isDestroyed()) quickWindow.hide(); return ok({}); });
 
 // v1.0: --run-scheduled (from scripts/install-scheduled-task.ps1).
 // The app opens, the renderer runs due routines, logs them, and the
@@ -312,6 +390,10 @@ ipcMain.handle('quick:hide', () => { if (quickWindow && !quickWindow.isDestroyed
 const RUN_SCHEDULED = process.argv.includes('--run-scheduled');
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
+  // Deny every web permission (camera, mic, geolocation,
+  // notifications, ...) by default: DevDeck needs none of them.
+  session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
+  session.defaultSession.setPermissionCheckHandler(() => false);
   // First run: create DevDeck's own device ID, pairing code and token.
   const store = readStore();
   pairing.ensurePairing(store);
@@ -334,17 +416,17 @@ app.on('window-all-closed', () => {
 });
 
 // --- Window controls (custom title bar) ---
-ipcMain.on('window:minimize', () => mainWindow && mainWindow.minimize());
-ipcMain.on('window:maximize', () => {
+onIpc('window:minimize', () => mainWindow && mainWindow.minimize());
+onIpc('window:maximize', () => {
   if (!mainWindow) return;
   if (mainWindow.isMaximized()) mainWindow.unmaximize();
   else mainWindow.maximize();
 });
-ipcMain.on('window:close', () => mainWindow && mainWindow.close());
-ipcMain.handle('window:is-maximized', () => !!(mainWindow && mainWindow.isMaximized()));
+onIpc('window:close', () => mainWindow && mainWindow.close());
+handleIpc('window:is-maximized', () => !!(mainWindow && mainWindow.isMaximized()));
 
 // --- Tiny persistent store, exposed safely via preload ---
-ipcMain.handle('store:get', (_event, key) => {
+handleIpc('store:get', (_event, key) => {
   // Same allowlist as store:set. The generic store must never hand
   // the renderer the pairing token or the stored API key.
   if (!STORE_SET_ALLOWLIST.has(String(key))) return null;
@@ -356,13 +438,13 @@ ipcMain.handle('store:get', (_event, key) => {
 // compromised renderer (e.g. via malicious provider content) could
 // otherwise rotate the pairing token or widen allowed folders.
 const STORE_SET_ALLOWLIST = new Set(['windowBounds', 'hotkey']);
-ipcMain.handle('store:set', (_event, key, value) => {
+handleIpc('store:set', (_event, key, value) => {
   if (!STORE_SET_ALLOWLIST.has(String(key))) return fail('Refused: "' + key + '" cannot be written through the generic store. Use its dedicated Settings handler.');
   const store = readStore();
   store[key] = value;
   return writeStore(store);
 });
-ipcMain.handle('store:delete', (_event, key) => {
+handleIpc('store:delete', (_event, key) => {
   // Allowlist, same as store:set/get: only windowBounds/hotkey may
   // be touched through the generic store. Everything else (pairing,
   // secureKey, pcSettings, bridgeSettings, mcpServers,
@@ -372,12 +454,12 @@ ipcMain.handle('store:delete', (_event, key) => {
   delete store[key];
   return writeStore(store) ? ok({}) : fail('Could not write the DevDeck store.');
 });
-ipcMain.handle('app:version', () => app.getVersion());
-ipcMain.handle('app:flags', () => ok({ runScheduled: RUN_SCHEDULED, daemon: DAEMON, trayMinimize: trayMinimizeEnabled() }));
+handleIpc('app:version', () => app.getVersion());
+handleIpc('app:flags', () => ok({ runScheduled: RUN_SCHEDULED, daemon: DAEMON, trayMinimize: trayMinimizeEnabled() }));
 
 // --- v1.1: tray + web-fetch domain allowlist ---
-ipcMain.handle('tray:get', () => ok({ trayMinimize: trayMinimizeEnabled(), daemon: DAEMON }));
-ipcMain.handle('tray:set', (_event, enabled) => {
+handleIpc('tray:get', () => ok({ trayMinimize: trayMinimizeEnabled(), daemon: DAEMON }));
+handleIpc('tray:set', (_event, enabled) => {
   const store = readStore();
   store.trayMinimize = enabled === true;
   if (!writeStore(store)) return fail('Could not save the tray setting.');
@@ -388,10 +470,15 @@ function getWebFetchDomains() {
   const store = readStore();
   return Array.isArray(store.webFetchDomains) ? store.webFetchDomains.map(String).filter(Boolean) : [];
 }
-ipcMain.handle('webfetch:get-domains', () => ok({ domains: getWebFetchDomains() }));
-ipcMain.handle('webfetch:set-domains', (_event, domains) => {
+handleIpc('webfetch:get-domains', () => ok({ domains: getWebFetchDomains() }));
+handleIpc('webfetch:set-domains', async (_event, domains) => {
   const store = readStore();
-  store.webFetchDomains = Array.isArray(domains) ? domains.map((d) => String(d).toLowerCase().trim().replace(/\.$/, '')).filter(Boolean).slice(0, 50) : [];
+  const nextDomains = Array.isArray(domains) ? domains.map((d) => String(d).toLowerCase().trim().replace(/\.$/, '')).filter(Boolean).slice(0, 50) : [];
+  const added = security.addedItems(getWebFetchDomains(), nextDomains);
+  if (added.length && !(await confirmNative('Allow web fetch from new domains?', 'DevDeck will be able to fetch from: ' + added.join(', ')))) {
+    return fail('Cancelled in the native confirmation dialog. Web-fetch allowlist unchanged.');
+  }
+  store.webFetchDomains = nextDomains;
   if (!writeStore(store)) return fail('Could not save the web-fetch allowlist.');
   return ok({ domains: store.webFetchDomains });
 });
@@ -403,29 +490,35 @@ ipcMain.handle('webfetch:set-domains', (_event, domains) => {
 // Fallback: if safeStorage is unavailable (e.g. Linux without a
 // keyring), the key is stored in the local store file with a clear
 // warning in the reply — never silently downgraded.
-const { safeStorage } = require('electron');
 function secureKeyAvailable() {
   try { return safeStorage.isEncryptionAvailable(); } catch { return false; }
 }
-ipcMain.handle('secure-key:get', () => {
+// The renderer NEVER receives the key back: secure-key:get returns
+// status only (stored / encrypted / masked). Chat requests go
+// through provider:chat below, where main attaches the key itself.
+function getSecureKeyPlain() {
   const store = readStore();
-  if (!store.secureKey) return ok({ key: '', stored: false, encrypted: secureKeyAvailable() });
+  if (!store.secureKey) return '';
   const stored = String(store.secureKey);
-  // v1.8.3: stored values carry a format prefix so a key saved
-  // while OS encryption was unavailable is never mistaken for
-  // ciphertext (or vice versa) after the machine changes.
-  if (stored.startsWith('plain:')) {
-    return ok({ key: stored.slice(6), stored: true, encrypted: false, warning: 'OS encryption was not available when this key was saved — it is stored in DevDeck\'s local store file. Re-save it in Settings to encrypt it. Do not share that file.' });
-  }
+  if (stored.startsWith('plain:')) return stored.slice(6);
   const cipher = stored.startsWith('enc:') ? stored.slice(4) : stored;
   if (secureKeyAvailable()) {
-    try { return ok({ key: safeStorage.decryptString(Buffer.from(cipher, 'base64')), stored: true, encrypted: true }); }
-    catch (err) { return fail('Could not decrypt the stored API key: ' + err.message); }
+    try { return safeStorage.decryptString(Buffer.from(cipher, 'base64')); } catch { return ''; }
   }
-  if (stored.startsWith('enc:')) return fail('The stored API key is encrypted, but OS encryption is not available on this machine, so DevDeck cannot read it. Re-enter the key in Settings.');
-  return ok({ key: stored, stored: true, encrypted: false, warning: 'OS encryption is not available on this machine — the key is stored in DevDeck\'s local store file. Do not share that file.' });
+  return stored.startsWith('enc:') ? '' : stored;
+}
+handleIpc('secure-key:get', () => {
+  const store = readStore();
+  const stored = !!store.secureKey;
+  const plain = stored && String(store.secureKey).startsWith('plain:');
+  return ok({
+    stored,
+    encrypted: stored ? !plain && secureKeyAvailable() : secureKeyAvailable(),
+    keyMasked: stored ? '••••••••' : '',
+    warning: plain ? 'OS encryption was not available when this key was saved — it is stored in DevDeck\'s local store file. Re-save it in Settings to encrypt it. Do not share that file.' : undefined
+  });
 });
-ipcMain.handle('secure-key:set', (_event, key) => {
+handleIpc('secure-key:set', (_event, key) => {
   const store = readStore();
   const value = String(key || '');
   if (!value) { delete store.secureKey; if (!writeStore(store)) return fail('Could not clear the stored API key.'); return ok({ stored: false, encrypted: secureKeyAvailable() }); }
@@ -437,28 +530,116 @@ ipcMain.handle('secure-key:set', (_event, key) => {
   if (!writeStore(store)) return fail('Could not save the API key to the DevDeck store.');
   return ok({ stored: true, encrypted: secureKeyAvailable() });
 });
-ipcMain.handle('secure-key:delete', () => {
+handleIpc('secure-key:delete', () => {
   const store = readStore();
   delete store.secureKey;
   if (!writeStore(store)) return fail('Could not delete the stored API key.');
   return ok({ stored: false });
 });
 
+// --- Provider chat proxy (main process) ---
+// The renderer sends messages/model/baseUrl; main validates the
+// destination, attaches the stored API key, and performs the fetch.
+// A new provider origin (anything but the OpenAI/Gemini defaults or
+// loopback) needs a one-time native confirmation before the key is
+// ever sent there, so renderer content cannot redirect the key.
+const PROVIDER_DEFAULTS = {
+  openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', needsKey: true, label: 'OpenAI-compatible' },
+  gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/', model: 'gemini-3.8-flash', needsKey: true, label: 'Gemini' },
+  ollama: { baseUrl: 'http://127.0.0.1:11434/v1', model: 'llama3.1', needsKey: false, label: 'Ollama' }
+};
+handleIpc('provider:chat', async (_event, payload) => {
+  const req = (payload && typeof payload === 'object' && !Array.isArray(payload)) ? payload : {};
+  const def = PROVIDER_DEFAULTS[req.providerId];
+  if (!def) return fail('Unknown provider: ' + String(req.providerId || ''));
+  const messages = Array.isArray(req.messages) ? req.messages.slice(-200) : null;
+  if (!messages || !messages.length) return fail('No messages were given.');
+  let baseUrl = String(req.baseUrl || def.baseUrl);
+  if (req.providerId === 'ollama') {
+    // Shared Settings base-URL field: only honour it for loopback.
+    const probe = security.validateProviderBaseUrl('ollama', baseUrl);
+    if (!probe.ok) baseUrl = def.baseUrl;
+  }
+  const check = security.validateProviderBaseUrl(req.providerId, baseUrl);
+  if (!check.ok) return fail(check.error);
+  const apiKey = def.needsKey ? getSecureKeyPlain() : '';
+  if (def.needsKey && !apiKey) return fail('No API key set. Open Settings, choose the ' + def.label + ' provider, and add your own API key — or switch back to the Demo provider.');
+  if (def.needsKey && !check.local && !security.DEFAULT_PROVIDER_ORIGINS.has(check.origin)) {
+    const store = readStore();
+    const approved = Array.isArray(store.approvedProviderOrigins) ? store.approvedProviderOrigins : [];
+    if (!approved.includes(check.origin)) {
+      const yes = await confirmNative('Send your API key to a new provider?', 'DevDeck is about to send your stored API key to ' + check.origin + ' for the first time. Only allow this if you configured this provider yourself.');
+      if (!yes) return fail('Cancelled: API key was not sent to ' + check.origin + '.');
+      store.approvedProviderOrigins = [...approved, check.origin].slice(-20);
+      writeStore(store);
+    }
+  }
+  const tools = Array.isArray(req.tools) ? req.tools.filter((t) => t && (t.id || t.name)).slice(0, 200) : [];
+  const body = {
+    model: String(req.model || def.model),
+    messages,
+    temperature: typeof req.temperature === 'number' ? req.temperature : 0.7
+  };
+  if (req.providerId === 'ollama') body.stream = false;
+  if (tools.length) {
+    body.tools = tools.map((t) => ({ type: 'function', function: { name: t.id || t.name, description: t.description || '', parameters: t.parameters || { type: 'object', properties: {} } } }));
+    body.tool_choice = req.toolChoice || 'auto';
+  }
+  let response;
+  try {
+    response = await fetch(check.url + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(apiKey ? { Authorization: 'Bearer ' + apiKey } : {}) },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(120000)
+    });
+  } catch (netErr) {
+    return fail(req.providerId === 'ollama'
+      ? 'Could not reach Ollama at ' + check.url + '. Is Ollama running? Start it with `ollama serve` and pull a model, e.g. `ollama pull llama3.1`, then try again. (' + netErr.message + ')'
+      : 'Could not reach ' + def.label + ' — check your internet connection and the base URL in Settings. (' + netErr.message + ')');
+  }
+  if (!response.ok) {
+    let detail = '';
+    try {
+      const errBody = await response.json();
+      detail = errBody && errBody.error && errBody.error.message ? ': ' + errBody.error.message : '';
+    } catch { /* keep the status */ }
+    return fail('Provider request failed (' + response.status + ')' + detail);
+  }
+  const data = await response.json().catch(() => null);
+  const msg = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message : {};
+  const text = Array.isArray(msg.content)
+    ? msg.content.map((part) => part && typeof part.text === 'string' ? part.text : '').join('')
+    : String(msg.content || '');
+  const toolCalls = (msg.tool_calls || []).filter((tc) => tc && tc.function && typeof tc.function.name === 'string' && tc.function.name).map((tc) => {
+    let args = {};
+    const rawArgs = tc.function.arguments;
+    if (rawArgs && typeof rawArgs === 'object') args = rawArgs;
+    else {
+      try { args = JSON.parse(rawArgs || '{}'); } catch { args = { _parseError: String(rawArgs || '').slice(0, 200) }; }
+      if (!args || typeof args !== 'object' || Array.isArray(args)) args = { _parseError: String(rawArgs || '').slice(0, 200) };
+    }
+    return { id: tc.id || '', name: tc.function.name, args };
+  });
+  const usage = data && data.usage ? { promptTokens: data.usage.prompt_tokens || 0, completionTokens: data.usage.completion_tokens || 0 } : { promptTokens: 0, completionTokens: 0 };
+  return ok({ text, toolCalls, usage, hasTools: tools.length > 0 });
+});
+
 // --- v1.0: control Pause/Takeover + sandbox launch acknowledgement ---
-ipcMain.handle('control:get', () => ok({ paused: controlPaused, sandboxLaunched }));
-ipcMain.handle('control:set-paused', (_event, paused) => {
+handleIpc('control:get', () => ok({ paused: controlPaused, sandboxLaunched }));
+handleIpc('control:set-paused', (_event, paused) => {
   controlPaused = paused === true;
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('control:paused', controlPaused);
   return ok({ paused: controlPaused });
 });
-ipcMain.handle('control:sandbox-launched', () => {
+handleIpc('control:sandbox-launched', () => {
   sandboxLaunched = true;
   return ok({ sandboxLaunched: true });
 });
 
 // --- v1.0: scheduler persistence (main-side copy of scheduled routines) ---
-ipcMain.handle('scheduler:get', () => ok({ tasks: (readStore().scheduledTasks || []) }));
-ipcMain.handle('scheduler:set', (_event, tasks) => {
+handleIpc('scheduler:get', () => ok({ tasks: (readStore().scheduledTasks || []) }));
+handleIpc('scheduler:set', (_event, tasks) => {
   const store = readStore();
   store.scheduledTasks = Array.isArray(tasks)
     ? tasks.filter((t) => t && typeof t === 'object' && typeof t.name === 'string' && Array.isArray(t.steps)).slice(0, 100)
@@ -484,7 +665,14 @@ function warnMcpSecretArgs(server) {
     }
   } catch {}
 }
-ipcMain.handle('mcp:get-servers', () => ok({ servers: mcpServersFrom(readStore()) }));
+handleIpc('mcp:get-servers', () => ok({
+  // Secret-looking args never go back to the renderer in plaintext;
+  // the mask round-trips through mcp:set-servers (kept original).
+  servers: mcpServersFrom(readStore()).map((srv) => ({
+    ...srv,
+    args: (Array.isArray(srv.args) ? srv.args : []).map((a) => redact.looksLikeSecret(String(a)) ? '••••••••' : a)
+  }))
+}));
 // v1.8.3: MCP IPC runs ONLY servers the user configured in
 // Settings. The renderer names a server; main looks the command up
 // in its own store and ignores any command/args the renderer sends,
@@ -493,36 +681,55 @@ function configuredMcpServer(server) {
   const name = String((server && server.name) || '');
   return mcpServersFrom(readStore()).find((s) => s && s.name === name) || null;
 }
-ipcMain.handle('mcp:set-servers', (_event, servers) => {
-  const list = Array.isArray(servers) ? servers.slice(0, 50).map((s) => ({
-    id: String((s && s.id) || ''),
-    name: String((s && s.name) || '').slice(0, 80),
-    command: String((s && s.command) || '').slice(0, 500),
-    args: Array.isArray(s && s.args) ? s.args.map(String).slice(0, 50) : [],
-    enabled: (s && s.enabled) !== false
-  })).filter((s) => s.name && s.command) : [];
+handleIpc('mcp:set-servers', async (_event, servers) => {
+  const existing = mcpServersFrom(readStore());
+  const list = Array.isArray(servers) ? servers.slice(0, 50).map((s) => {
+    const prev = existing.find((e) => e && e.name === String((s && s.name) || ''));
+    return {
+      id: String((s && s.id) || ''),
+      name: String((s && s.name) || '').slice(0, 80),
+      command: String((s && s.command) || '').slice(0, 500),
+      // A masked arg means "unchanged": keep the stored original.
+      args: Array.isArray(s && s.args) ? s.args.map((a, i) => (String(a) === '••••••••' && prev && Array.isArray(prev.args) && prev.args[i] != null) ? String(prev.args[i]) : String(a)).slice(0, 50) : [],
+      enabled: (s && s.enabled) !== false
+    };
+  }).filter((s) => s.name && s.command) : [];
+  // Registering (or changing) an MCP server means DevDeck will run
+  // that command: native confirmation, renderer cannot fake it.
+  const changed = list.filter((srv) => {
+    const prev = existing.find((e) => e && e.name === srv.name);
+    return !prev || prev.command !== srv.command || JSON.stringify(prev.args || []) !== JSON.stringify(srv.args);
+  });
+  if (changed.length) {
+    const detail = changed.map((srv) => srv.name + ': ' + srv.command + (srv.args.length ? ' ' + srv.args.map((a) => redact.looksLikeSecret(a) ? '••••••••' : a).join(' ') : '')).join('\n');
+    if (!(await confirmNative('Register MCP server command?', 'DevDeck will run this local command when the MCP server is used:\n\n' + detail))) {
+      return fail('Cancelled in the native confirmation dialog. MCP servers unchanged.');
+    }
+  }
   const store = readStore();
   store.mcpServers = list;
   if (!writeStore(store)) return fail('Could not save MCP server configs.');
   list.forEach(warnMcpSecretArgs);
   return ok({ servers: list });
 });
-ipcMain.handle('mcp:list-tools', async (_event, server) => {
+handleIpc('mcp:list-tools', async (_event, server) => {
   const configured = configuredMcpServer(server);
   if (!configured) return fail('That MCP server is not configured in Settings > MCP servers. Add it there first.');
   if (configured.enabled === false) return fail('MCP server "' + configured.name + '" is disabled in Settings.');
+  if (!(await confirmNative('Run MCP server?', 'DevDeck will start the MCP server "' + configured.name + '" (' + configured.command + ') to list its tools.'))) return fail('Cancelled in the native confirmation dialog. MCP server was not started.');
   warnMcpSecretArgs(configured);
   try {
     const tools = await mcpClient.listToolsFrom(configured, 15000);
     return ok({ tools });
   } catch (err) { return fail(err); }
 });
-ipcMain.handle('mcp:call-tool', async (_event, server, toolName, args) => {
+handleIpc('mcp:call-tool', async (_event, server, toolName, args) => {
   // Tool calls from MCP servers are treated as untrusted content:
   // the result is scanned, and a flag is attached for the UI.
   const configured = configuredMcpServer(server);
   if (!configured) return fail('That MCP server is not configured in Settings > MCP servers. Add it there first.');
   if (configured.enabled === false) return fail('MCP server "' + configured.name + '" is disabled in Settings.');
+  if (!(await confirmNative('Run MCP tool?', 'MCP server "' + configured.name + '" will run tool "' + String(toolName || '') + '". MCP tools run local code outside DevDeck\'s PC Access rules.'))) return fail('Cancelled in the native confirmation dialog. MCP tool was not run.');
   warnMcpSecretArgs(configured);
   try {
     const result = await mcpClient.callToolOn(configured, toolName, args || {}, 30000);
@@ -686,15 +893,25 @@ function requestBridgeApproval(action, detail) {
   return requestUserApproval(action, detail, { source: 'bridge', title: 'Paired client wants to run a PC action' })
     .then((r) => r.approved);
 }
-ipcMain.handle('bridge:approval-response', (_event, payload) => {
+handleIpc('bridge:approval-response', async (_event, payload) => {
   const { id, approved, alwaysAllow } = payload || {};
+  let grantAlways = alwaysAllow === true && approved === true;
+  if (grantAlways) {
+    // "Always allow" disables future approval prompts: that grant
+    // itself needs a native dialog renderer content cannot click.
+    grantAlways = await confirmNative('Always allow for this session?', 'DevDeck will stop asking before PC actions (write, delete, run commands, open apps) until you restart DevDeck or turn this off in Settings.');
+  }
   const pending = pendingApprovals.get(id);
-  if (pending) pending.resolve({ approved: approved === true, alwaysAllow: alwaysAllow === true });
+  if (pending) pending.resolve({ approved: approved === true, alwaysAllow: grantAlways });
   return { ok: true };
 });
 // Settings toggle / "revoke all" must reach main's in-memory flag,
 // not just the renderer's copy of it.
-ipcMain.handle('bridge:set-always-allow', (_event, value) => {
+handleIpc('bridge:set-always-allow', async (_event, value) => {
+  if (value === true && !sessionAlwaysAllow) {
+    const yes = await confirmNative('Always allow for this session?', 'DevDeck will stop asking before PC actions (write, delete, run commands, open apps) until you restart DevDeck or turn this off in Settings.');
+    if (!yes) return fail('Cancelled in the native confirmation dialog. Approvals still ask.');
+  }
   sessionAlwaysAllow = value === true;
   return ok({ sessionAlwaysAllow });
 });
@@ -819,7 +1036,13 @@ async function executePcAction(action, params, source, opts) {
   // action runs. Skipped only when the user enabled "Auto-approve
   // from paired agent" (bridge clients) or "Always allow for this
   // session" (this prompt's checkbox, in-memory, resets on restart).
-  if (actionNeedsApproval(name) && !(opts && opts.skipApproval)) {
+  // Sensitive reads (env vars, process/window lists, memory search,
+  // system info) stay frictionless for the built-in assistant but a
+  // paired bridge client must ask first, even though "read" defaults
+  // to allow. Clipboard read already requires approval for everyone.
+  const SENSITIVE_READ_ACTIONS = new Set(['env-var-get', 'env-inspect', 'process-list', 'screen-list', 'memory-search', 'system-info']);
+  const sensitiveBridgeRead = source !== 'assistant' && SENSITIVE_READ_ACTIONS.has(name);
+  if ((actionNeedsApproval(name) || sensitiveBridgeRead) && !(opts && opts.skipApproval)) {
     const autoApprovePaired = source !== 'assistant' && getBridgeSettings().autoApprovePaired;
     if (!autoApprovePaired && !sessionAlwaysAllow) {
       const prompt = await requestUserApproval(name, approvalDetail(name, p), {
@@ -1944,9 +2167,9 @@ async function runPcAction(name, p, source) {
 }
 
 // --- IPC: built-in DevDeck Assistant (thin wrappers over the single path) ---
-ipcMain.handle('pc:get-info', () => executePcAction('system-info', {}, 'assistant'));
-ipcMain.handle('pc:get-settings', () => ok(getPcSettings()));
-ipcMain.handle('pc:set-settings', (_event, next) => {
+handleIpc('pc:get-info', () => executePcAction('system-info', {}, 'assistant'));
+handleIpc('pc:get-settings', () => ok(getPcSettings()));
+handleIpc('pc:set-settings', async (_event, next) => {
   const store = readStore();
   const current = getPcSettings();
   const mergedApprovals = next && next.approvals && typeof next.approvals === 'object'
@@ -1967,28 +2190,35 @@ ipcMain.handle('pc:set-settings', (_event, next) => {
       ? next.allowedApps.map((a) => String(a).toLowerCase()).filter((a) => Object.prototype.hasOwnProperty.call(policy.ALLOWED_APPS, a))
       : current.allowedApps
   };
+  const widening = security.pcSettingsWidening(
+    { ...current, approvals: getApprovals() },
+    { ...updated, approvals: updated.approvals }
+  );
+  if (widening.length && !(await confirmNative('Widen PC Access?', widening.join('\n')))) {
+    return fail('Cancelled in the native confirmation dialog. PC Access settings unchanged.');
+  }
   store.pcSettings = updated;
   if (!writeStore(store)) return fail('Could not save PC Access settings.');
   return ok({ settings: { ...updated, blockedPaths: blockedPaths(), approvals: getApprovals() } });
 });
-ipcMain.handle('pc:choose-folder', async () => {
+handleIpc('pc:choose-folder', async () => {
   if (!mainWindow) return fail('No window is open.');
   const result = await dialog.showOpenDialog(mainWindow, { properties: ['openDirectory', 'createDirectory'] });
   if (result.canceled || !result.filePaths.length) return ok({ canceled: true });
   return ok({ folder: result.filePaths[0] });
 });
-ipcMain.handle('pc:list-dir', (_e, dir) => executePcAction('list-files', { path: dir }, 'assistant'));
-ipcMain.handle('pc:read-file', (_e, file) => executePcAction('read-file', { path: file }, 'assistant'));
-ipcMain.handle('pc:write-file', (_e, file, content) => executePcAction('write-file', { path: file, content }, 'assistant'));
-ipcMain.handle('pc:create-folder', (_e, folder) => executePcAction('create-folder', { path: folder }, 'assistant'));
-ipcMain.handle('pc:delete-path', (_e, target) => executePcAction('delete-path', { path: target }, 'assistant'));
-ipcMain.handle('pc:open-path', (_e, target) => executePcAction('open-path', { path: target }, 'assistant'));
-ipcMain.handle('pc:open-app', (_e, appName) => executePcAction('open-app', { app: appName }, 'assistant'));
-ipcMain.handle('pc:run-command', (_e, command) => executePcAction('run-command', { command }, 'assistant'));
+handleIpc('pc:list-dir', (_e, dir) => executePcAction('list-files', { path: dir }, 'assistant'));
+handleIpc('pc:read-file', (_e, file) => executePcAction('read-file', { path: file }, 'assistant'));
+handleIpc('pc:write-file', (_e, file, content) => executePcAction('write-file', { path: file, content }, 'assistant'));
+handleIpc('pc:create-folder', (_e, folder) => executePcAction('create-folder', { path: folder }, 'assistant'));
+handleIpc('pc:delete-path', (_e, target) => executePcAction('delete-path', { path: target }, 'assistant'));
+handleIpc('pc:open-path', (_e, target) => executePcAction('open-path', { path: target }, 'assistant'));
+handleIpc('pc:open-app', (_e, appName) => executePcAction('open-app', { app: appName }, 'assistant'));
+handleIpc('pc:run-command', (_e, command) => executePcAction('run-command', { command }, 'assistant'));
 
 // --- v1.1 IPC: tools + screen (thin wrappers over the single path) ---
-ipcMain.handle('tools:list', () => ok({ tools: toolsMod.list() }));
-ipcMain.handle('tools:execute', async (_e, toolId, args) => {
+handleIpc('tools:list', () => ok({ tools: toolsMod.list() }));
+handleIpc('tools:execute', async (_e, toolId, args) => {
   const tool = toolsMod.get(String(toolId || ''));
   if (!tool) return fail('Unknown tool: ' + toolId + '. Open the Tools view to see all ' + toolsMod.list().length + ' tools.');
   if (tool.execution === 'local') return fail('"' + tool.id + '" is a local tool — it runs in the DevDeck window, not through the main process.');
@@ -1998,19 +2228,19 @@ ipcMain.handle('tools:execute', async (_e, toolId, args) => {
   if (!mapped) return fail('Tool "' + tool.id + '" has no PC action.');
   return executePcAction(mapped.action, mapped.params, 'assistant');
 });
-ipcMain.handle('screen:list', (_e, type) => executePcAction('screen-list', { type: type || 'all' }, 'assistant'));
-ipcMain.handle('screen:focus', (_e, name) => executePcAction('focus-window', { name }, 'assistant'));
+handleIpc('screen:list', (_e, type) => executePcAction('screen-list', { type: type || 'all' }, 'assistant'));
+handleIpc('screen:focus', (_e, name) => executePcAction('focus-window', { name }, 'assistant'));
 
 // --- v2 IPC: memory, checkpoints, MCP test ---
-ipcMain.handle('memory:get', () => ok({ memory: readMemory('memory'), user: readMemory('user') }));
-ipcMain.handle('memory:set', (_event, kind, content) => {
+handleIpc('memory:get', () => ok({ memory: readMemory('memory'), user: readMemory('user') }));
+handleIpc('memory:set', (_event, kind, content) => {
   try {
     const file = memoryFile(kind === 'user' ? 'user' : 'memory');
     fs.writeFileSync(file, String(content == null ? '' : content), 'utf8');
     return ok({ kind: kind === 'user' ? 'user' : 'memory' });
   } catch (err) { return fail('Could not save memory: ' + err.message); }
 });
-ipcMain.handle('memory:delete-line', (_event, kind, index) => {
+handleIpc('memory:delete-line', (_event, kind, index) => {
   const file = memoryFile(kind === 'user' ? 'user' : 'memory');
   const lines = readMemory(kind === 'user' ? 'user' : 'memory').split(/\r?\n/);
   const i = Number(index);
@@ -2020,9 +2250,13 @@ ipcMain.handle('memory:delete-line', (_event, kind, index) => {
   catch (err) { return fail('Could not save memory: ' + err.message); }
   return ok({ removed: removed[0] || '' });
 });
-ipcMain.handle('checkpoint:list', () => ok({ checkpoints: listCheckpoints() }));
-ipcMain.handle('checkpoint:restore', (_event, id) => executePcAction('checkpoint-restore', { id: String(id || '') }, 'assistant'));
-ipcMain.handle('mcp:test-server', (_event, server) => {
+handleIpc('checkpoint:list', () => ok({ checkpoints: listCheckpoints() }));
+handleIpc('checkpoint:restore', (_event, id) => executePcAction('checkpoint-restore', { id: String(id || '') }, 'assistant'));
+handleIpc('mcp:test-server', async (_event, server) => {
+  const configuredGate = configuredMcpServer(server);
+  if (configuredGate && !(await confirmNative('Run MCP server?', 'DevDeck will start the MCP server "' + configuredGate.name + '" (' + configuredGate.command + ' --help) to test it.'))) {
+    return fail('Cancelled in the native confirmation dialog. MCP server was not started.');
+  }
   return new Promise((resolve) => {
     const configured = configuredMcpServer(server);
     if (!configured) return resolve(fail('That MCP server is not configured in Settings > MCP servers. Add it there first.'));
@@ -2073,6 +2307,9 @@ function getBridgeStatus() {
   const store = readStore();
   const p = pairing.ensurePairing(store);
   const settings = getBridgeSettings();
+  // Status only: the pairing code and master token NEVER go to the
+  // renderer. Reveal/copy happen through native dialogs in main
+  // (bridge:reveal-pairing-code / bridge:copy-token).
   return {
     running: !!bridgeServer,
     host: BRIDGE_HOST,
@@ -2083,11 +2320,12 @@ function getBridgeStatus() {
     autoApprovePaired: settings.autoApprovePaired,
     allowedOrigins: settings.allowedOrigins,
     deviceId: p.deviceId,
-    pairingCode: pairing.formatPairingCode(p.pairingCode),
-    pairingCodeRaw: p.pairingCode,
-    token: p.token,
+    pairingCodeSet: true,
+    codeExpiresAt: p.codeExpiresAt || null,
+    codeExpired: pairing.codeExpired(p),
     tokenMasked: pairing.maskToken(p.token),
-    pairedClients: p.pairedClients || [],
+    tokenEncryptedAtRest: secureKeyAvailable(),
+    pairedClients: (p.pairedClients || []).map((c) => ({ id: c.id || null, name: c.name, pairedAt: c.pairedAt })),
     createdAt: p.createdAt
   };
 }
@@ -2134,9 +2372,16 @@ function bridgeTokenFrom(req, body) {
 }
 
 async function handleBridgeRequest(req, res) {
+  // DNS-rebinding / cross-origin gate for EVERY route, health
+  // included: non-local Host, cross-origin Origin, or a browser
+  // cross-site fetch is refused before anything else happens.
+  if (!security.isLocalBridgeRequest(req.headers, BRIDGE_PORT)) {
+    return sendJson(res, 403, { ok: false, error: 'Refused: bridge only accepts local requests (127.0.0.1 Host, no cross-origin calls).' });
+  }
   const url = new URL(req.url || '/', 'http://' + BRIDGE_HOST + ':' + BRIDGE_PORT);
   if (req.method === 'GET' && url.pathname === '/health') {
-    return sendJson(res, 200, { ok: true, service: 'devdeck-bridge', version: app.getVersion(), host: BRIDGE_HOST, port: BRIDGE_PORT, allowRemoteCommands: getBridgeSettings().allowRemoteCommands, wsAvailable });
+    // Minimal fingerprint: no version, no settings, no service name.
+    return sendJson(res, 200, { ok: true });
   }
   if (req.method === 'POST' && url.pathname === '/api/pair') {
     const body = await readJsonBody(req);
@@ -2158,8 +2403,17 @@ async function handleBridgeRequest(req, res) {
   // Auth: pairing token required for every /api call.
   const store = readStore();
   pairing.ensurePairing(store);
-  if (!pairing.checkToken(store, bridgeTokenFrom(req, body))) {
+  const identity = pairing.identifyToken(store, bridgeTokenFrom(req, body));
+  if (!identity) {
     return sendJson(res, 401, { ok: false, error: 'Missing or incorrect pairing token. Pair first with POST /api/pair and the 6-digit code from Settings > Bridge.' });
+  }
+  // A paired client can revoke its own per-client token.
+  if (req.method === 'POST' && url.pathname === '/api/revoke') {
+    if (identity.kind !== 'client') return sendJson(res, 400, { ok: false, error: 'Only a per-client token can revoke itself. Rotate/revoke pairing in DevDeck Settings > Bridge for the master token.' });
+    pairing.revokeClient(store, identity.id);
+    if (!writeStore(store)) return sendJson(res, 500, { ok: false, error: 'Could not save pairing state.' });
+    logBridgeActivity({ source: 'bridge', action: 'revoke-self', detail: identity.name || identity.id, result: 'ok', note: 'Client revoked its own token.' });
+    return sendJson(res, 200, { ok: true, message: 'Your pairing token has been revoked.' });
   }
   // Every HTTP bridge caller is a paired external client. The
   // built-in assistant uses IPC, never this socket — a header
@@ -2300,6 +2554,10 @@ function startBridge() {
     // works for older clients, but the docs call it deprecated.
     wsServer = new WebSocketServer({
       server: bridgeServer,
+      verifyClient: (info, cb) => {
+        if (security.isLocalBridgeRequest(info.req.headers, BRIDGE_PORT)) cb(true);
+        else cb(false, 403, 'Forbidden');
+      },
       handleProtocols: (protocols) => {
         for (const p of protocols) { if (String(p).startsWith('devdeck.')) return p; }
         return false;
@@ -2316,7 +2574,7 @@ function startBridge() {
       };
       const accept = () => {
         wsClients.add(socket);
-        safeSend({ type: 'hello', service: 'devdeck-bridge', version: APP_VERSION });
+        safeSend({ type: 'hello' });
       };
       let authed = pairing.checkToken(store, pairing.extractWsToken(req));
       if (authed) accept();
@@ -2361,42 +2619,87 @@ function startBridge() {
 }
 
 // --- IPC: Bridge + Pairing (Settings > Bridge) ---
-ipcMain.handle('bridge:get-status', () => ok(getBridgeStatus()));
-ipcMain.handle('bridge:set-settings', (_event, next) => {
+handleIpc('bridge:get-status', () => ok(getBridgeStatus()));
+handleIpc('bridge:set-settings', async (_event, next) => {
   const store = readStore();
   const current = getBridgeSettings();
-  store.bridgeSettings = {
+  const updated = {
     allowRemoteCommands: next && typeof next.allowRemoteCommands === 'boolean' ? next.allowRemoteCommands : current.allowRemoteCommands,
     autoApprovePaired: next && typeof next.autoApprovePaired === 'boolean' ? next.autoApprovePaired : current.autoApprovePaired
   };
+  const widening = security.bridgeSettingsWidening(current, updated);
+  if (widening.length && !(await confirmNative('Widen Bridge access?', widening.join('\n')))) {
+    return fail('Cancelled in the native confirmation dialog. Bridge settings unchanged.');
+  }
+  store.bridgeSettings = updated;
   if (!writeStore(store)) return fail('Could not save bridge settings.');
   return ok({ settings: getBridgeSettings() });
 });
-ipcMain.handle('bridge:rotate-code', () => {
+handleIpc('bridge:rotate-code', () => {
   const store = readStore();
   pairing.rotatePairingCode(store);
   if (!writeStore(store)) return fail('Could not save the new pairing code.');
-  return ok({ pairingCode: pairing.formatPairingCode(store.pairing.pairingCode) });
+  return ok({ codeExpiresAt: store.pairing.codeExpiresAt });
 });
-ipcMain.handle('bridge:rotate-token', () => {
+handleIpc('bridge:rotate-token', () => {
   const store = readStore();
   pairing.rotateToken(store);
   if (!writeStore(store)) return fail('Could not save the new bridge token.');
   closeWsClients();
   return ok({ tokenMasked: pairing.maskToken(store.pairing.token), pairedClients: [] });
 });
-ipcMain.handle('bridge:revoke-pairing', () => {
+handleIpc('bridge:revoke-pairing', () => {
   const store = readStore();
   pairing.revokePairing(store);
   if (!writeStore(store)) return fail('Could not save the pairing revocation.');
   closeWsClients();
-  return ok({ pairingCode: pairing.formatPairingCode(store.pairing.pairingCode), tokenMasked: pairing.maskToken(store.pairing.token), pairedClients: [] });
+  return ok({ codeExpiresAt: store.pairing.codeExpiresAt, tokenMasked: pairing.maskToken(store.pairing.token), pairedClients: [] });
 });
-ipcMain.handle('bridge:get-log', () => ok({ entries: bridgeLog }));
-ipcMain.handle('bridge:clear-log', () => {
+handleIpc('bridge:get-log', () => ok({ entries: bridgeLog }));
+handleIpc('bridge:clear-log', () => {
   bridgeLog = [];
   const store = readStore();
   store.bridgeLog = [];
   if (!writeStore(store)) return fail('Could not clear the bridge log.');
   return ok({});
+});
+
+// Reveal/copy secrets through native UI only: the plaintext pairing
+// code and master token never enter the renderer. Revealing an
+// expired code rotates it first, so the shown code is always valid.
+handleIpc('bridge:reveal-pairing-code', async () => {
+  const store = readStore();
+  const p = pairing.ensurePairing(store);
+  if (pairing.codeExpired(p)) pairing.rotatePairingCode(store);
+  if (!writeStore(store)) return fail('Could not save pairing state.');
+  const mins = Math.max(1, Math.round((store.pairing.codeExpiresAt - Date.now()) / 60000));
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    await dialog.showMessageBox(mainWindow, {
+      type: 'info', title: 'DevDeck pairing code',
+      message: 'Pairing code: ' + pairing.formatPairingCode(store.pairing.pairingCode),
+      detail: 'Share this once with the client you are pairing. It expires in about ' + mins + ' minute(s) and rotates after one successful pairing.',
+      buttons: ['Done'], defaultId: 0, noLink: true
+    });
+  }
+  return ok({ codeExpiresAt: store.pairing.codeExpiresAt });
+});
+handleIpc('bridge:copy-token', async () => {
+  const yes = await confirmNative('Copy master bridge token?', 'The master token gives full bridge access and does not expire. Paired clients normally get their own revocable token via the pairing code instead. Copy the master token to the clipboard?');
+  if (!yes) return fail('Cancelled in the native confirmation dialog. Token not copied.');
+  const store = readStore();
+  const p = pairing.ensurePairing(store);
+  clipboard.writeText(p.token);
+  return ok({});
+});
+handleIpc('bridge:revoke-client', async (_event, clientId) => {
+  const store = readStore();
+  const p = pairing.ensurePairing(store);
+  const client = (p.pairedClients || []).find((c) => c && c.id === String(clientId || ''));
+  if (!client) return fail('That paired client was not found.');
+  const yes = await confirmNative('Revoke paired client?', '"' + client.name + '" will lose bridge access immediately. Other paired clients are unaffected.');
+  if (!yes) return fail('Cancelled in the native confirmation dialog. Client not revoked.');
+  pairing.revokeClient(store, client.id);
+  if (!writeStore(store)) return fail('Could not save pairing state.');
+  closeWsClients();
+  return ok({ pairedClients: getBridgeStatus().pairedClients });
 });

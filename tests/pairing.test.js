@@ -12,7 +12,10 @@ test('pairing: correct code pairs, returns token, rotates code', () => {
   const code = store.pairing.pairingCode;
   const res = pairing.pairWithCode(store, code, 'test-client');
   assert.equal(res.ok, true);
-  assert.equal(res.token, store.pairing.token);
+  // Per-client token: never the master token, stored only as a hash.
+  assert.notEqual(res.token, store.pairing.token);
+  assert.equal(pairing.checkToken(store, res.token), true);
+  assert.ok(!JSON.stringify(store.pairing.pairedClients).includes(res.token));
   assert.notEqual(store.pairing.pairingCode, code, 'code must rotate after pairing');
   assert.equal(store.pairing.pairedClients.length, 1);
 });

@@ -11,7 +11,8 @@ All `/api/*` calls need the pairing token in the `X-DevDeck-Token` header (or `A
 | Method & path | Action | Body |
 |---|---|---|
 | `GET /health` | Health check (no token needed) | — |
-| `POST /api/pair` | Pair with the 6-digit code, get a token | `{"code": "123-456", "clientName": "My client"}` |
+| `POST /api/pair` | Pair with the 6-digit code (expires in 10 min), get your own per-client token |
+| `POST /api/revoke` | Revoke your own per-client token | — (token required) | `{"code": "123-456", "clientName": "My client"}` |
 | `GET /api/system-info` | System info | — (token still required) |
 | `POST /api/list-files` | List a folder | `{"path": "C:\\Users\\Polash\\Desktop"}` |
 | `POST /api/read-file` | Read a file | `{"path": "..."}` |
@@ -80,7 +81,7 @@ The bridge replies with `{ "id": "1", "ok": true, "entries": [...] }` and pushes
 
 ## Pairing (DevDeck Pairing Service)
 
-Pairing is DevDeck's **own** local service (`pairing.js`) — not Muse's proprietary service, which DevDeck does not include and cannot embed. On first run DevDeck generates a device ID, a 6-digit pairing code, and a long-lived token, stored locally. A client presents the code once to `POST /api/pair`, receives the token, and the code is rotated automatically. Rotate / revoke from Settings > Bridge & Pairing. Rotating the token signs out every paired client.
+Pairing is DevDeck's **own** local service (`pairing.js`) — not Muse's proprietary service, which DevDeck does not include and cannot embed. On first run DevDeck generates a device ID, a 6-digit pairing code, and a master token, stored locally (master token `safeStorage`-encrypted at rest where available). A client presents the code once to `POST /api/pair` and receives **its own per-client token** — never the master token. Client tokens are stored only as SHA-256 hashes. The code expires after 10 minutes and rotates after one use; 5 wrong codes lock pairing with exponential backoff (60s → 5m → 15m). Revoke one client from Settings > Bridge & Pairing (per-client Revoke button) or by calling `POST /api/revoke` with that client's token; rotating the master token or revoking pairing signs out every client. Requests with a non-local `Host` header or a cross-origin `Origin` are refused (403) on every route, WebSocket upgrades included.
 
 ## Safety
 

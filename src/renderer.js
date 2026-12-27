@@ -37,7 +37,7 @@
 
   var defaultSettings = {
     provider: 'demo',
-    apiKey: '',
+    hasApiKey: false, // status only — the key itself lives in main
     model: 'gpt-4o-mini',
     baseUrl: 'https://api.openai.com/v1',
     temperature: 0.7,
@@ -58,7 +58,6 @@
   var currentChatId = chats.length ? chats[0].id : null;
   var sessionAlwaysAllow = false; // in-memory only; resets when DevDeck restarts
   var pcPaths = null; // { desktop, documents }
-  var bridgeToken = null;
   var bridgeStatusCache = null;
   var activityLog = loadLog();
   var sending = false;
@@ -382,16 +381,19 @@
       var parsed = Object.assign({}, defaultSettings, rawSettings);
       parsed.approvals = Object.assign({}, defaultSettings.approvals,
         (rawSettings.approvals && typeof rawSettings.approvals === 'object') ? rawSettings.approvals : {});
-      delete parsed.apiKey; // v1.0: keys are never read back from localStorage
+      delete parsed.apiKey; // keys are never read back from localStorage
+      parsed.hasApiKey = false; // re-derived from main at startup
       return parsed;
     } catch { return Object.assign({}, defaultSettings); }
   }
-  // v1.0: the API key is NEVER written to localStorage. It lives in
-  // memory (settings.apiKey) and in OS credential storage via
-  // window.devdeck.secureKey. saveSettings strips it before persisting.
+  // The API key is NEVER written to localStorage and never held in
+  // the renderer at all: it lives in OS credential storage in main,
+  // which attaches it to provider requests itself. The renderer
+  // only knows whether one is stored (settings.hasApiKey).
   function saveSettings() {
     var copy = Object.assign({}, settings);
     delete copy.apiKey;
+    delete copy.hasApiKey;
     safeSet(SETTINGS_KEY, JSON.stringify(copy));
   }
   // v1.0: one-time migration — a key saved by v0.3.0 in localStorage is
@@ -402,7 +404,7 @@
       if (raw && raw.apiKey && window.devdeck && window.devdeck.secureKey) {
         var migrated = await window.devdeck.secureKey.set(raw.apiKey);
         if (!migrated || !migrated.ok) return; // keep the local copy rather than lose the key
-        settings.apiKey = raw.apiKey;
+        settings.hasApiKey = true;
         delete raw.apiKey;
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(raw));
       }
@@ -411,9 +413,15 @@
   async function loadSecureKeyIntoForm() {
     if (!window.devdeck || !window.devdeck.secureKey) return;
     try {
-      var res = await window.devdeck.secureKey.get();
-      if (res && res.ok && res.key) { settings.apiKey = res.key; $('apiKeyInput').value = res.key; }
+      var res = await window.devdeck.secureKey.get(); // status only, never the key
+      settings.hasApiKey = !!(res && res.ok && res.stored);
+      var input = $('apiKeyInput');
+      if (input) {
+        input.value = '';
+        input.placeholder = settings.hasApiKey ? 'Saved — enter a new key to replace it' : 'sk-…';
+      }
       if (res && res.warning) toast(res.warning);
+      updateModeLabels();
     } catch {}
   }
   function validChat(c) {
@@ -831,12 +839,11 @@
         var providerId = chain[ci];
         var provider = window.DevDeckProviders ? window.DevDeckProviders.get(providerId) : null;
         if (!provider) { lastErr = new Error('Provider "' + providerId + '" is not loaded.'); continue; }
-        if (provider.needsKey && !settings.apiKey) { lastErr = new Error('The ' + provider.name + ' provider needs an API key (Settings > Provider).'); continue; }
+        if (provider.needsKey && !settings.hasApiKey) { lastErr = new Error('The ' + provider.name + ' provider needs an API key (Settings > Provider).'); continue; }
         try {
           streamed = '';
           full = await provider.chat(history, {
-            apiKey: settings.apiKey,
-            model: providerId === route.primary ? route.model : settings.model,
+                        model: providerId === route.primary ? route.model : settings.model,
             baseUrl: settings.baseUrl,
             temperature: settings.temperature,
             onToken: function (chunk) {
@@ -1215,13 +1222,12 @@
       var provider = window.DevDeckProviders ? window.DevDeckProviders.get(providerId) : null;
       if (!provider) { lastErr = new Error('Provider "' + providerId + '" is not loaded.'); continue; }
       if (providerId === 'demo') continue; // canned replies cannot call tools
-      if (provider.needsKey && !settings.apiKey) { lastErr = new Error('The ' + provider.name + ' provider needs an API key (Settings > Provider).'); continue; }
+      if (provider.needsKey && !settings.hasApiKey) { lastErr = new Error('The ' + provider.name + ' provider needs an API key (Settings > Provider).'); continue; }
       try {
         loopOut = await window.DevDeckAgentLoop.runAgentLoop({
           chat: function (messages, toolsForCall) {
             return Promise.resolve(provider.chat(messages, {
-              apiKey: settings.apiKey,
-              model: (providerId === 'ollama' && settings.provider !== 'ollama') ? 'llama3.1'
+                            model: (providerId === 'ollama' && settings.provider !== 'ollama') ? 'llama3.1'
                 : (route && providerId === route.primary ? route.model : settings.model),
               baseUrl: settings.baseUrl,
               temperature: 0,
@@ -1501,7 +1507,7 @@
   function closeSettings() { $('settingsOverlay').classList.add('hidden'); }
 
   function loadSettingsIntoForm() {
-    $('apiKeyInput').value = settings.apiKey || '';
+    $('apiKeyInput').value = ''; // never populated with the stored key
     loadSecureKeyIntoForm();
     loadSandboxAndApps();
     $('modelInput').value = settings.model || 'gpt-4o-mini';
@@ -1613,13 +1619,15 @@
   async function saveSettingsFromForm() {
     var provider = $('providerSelect') ? $('providerSelect').value : settings.provider;
     settings.provider = provider;
-    // v1.0: API key goes to OS credential storage, never localStorage.
-    settings.apiKey = $('apiKeyInput').value.trim();
+    // API key goes to OS credential storage in main, never
+    // localStorage. Blank means "keep the saved key".
+    var newApiKey = $('apiKeyInput').value.trim();
     var saveProblems = [];
-    if (window.devdeck && window.devdeck.secureKey) {
+    if (newApiKey && window.devdeck && window.devdeck.secureKey) {
       try {
-        var keyRes = await window.devdeck.secureKey.set(settings.apiKey);
+        var keyRes = await window.devdeck.secureKey.set(newApiKey);
         if (!keyRes || !keyRes.ok) saveProblems.push('API key: ' + (keyRes && keyRes.error ? keyRes.error : 'could not save'));
+        else settings.hasApiKey = true;
       } catch (e) { saveProblems.push('API key: ' + e.message); }
     }
     settings.model = $('modelInput').value.trim() || 'gpt-4o-mini';
@@ -1655,7 +1663,8 @@
       try {
         var cur2 = await window.devdeck.pc.getSettings();
         var allowedApps = readAllowedApps();
-        await window.devdeck.pc.setSettings({ allowedFolders: cur2.allowedFolders, allowShell: $('allowShellToggle').checked, approvals: readApprovalRows(), sandboxMode: $('sandboxModeSelect') ? $('sandboxModeSelect').value : 'workspace', allowedApps: allowedApps });
+        var pcRes = await window.devdeck.pc.setSettings({ allowedFolders: cur2.allowedFolders, allowShell: $('allowShellToggle').checked, approvals: readApprovalRows(), sandboxMode: $('sandboxModeSelect') ? $('sandboxModeSelect').value : 'workspace', allowedApps: allowedApps });
+        if (pcRes && !pcRes.ok) saveProblems.push('PC Access: ' + pcRes.error);
       } catch {}
     }
     applyTheme();
@@ -1667,13 +1676,19 @@
         await window.devdeck.pc.setSettings({ allowedFolders: cur.allowedFolders, allowShell: $('allowShellToggle').checked });
       } catch {}
     }
-    sessionAlwaysAllow = $('alwaysAllowToggle').checked;
     if (hasBridge() && window.devdeck.bridge.setAlwaysAllow) {
-      try { await window.devdeck.bridge.setAlwaysAllow(sessionAlwaysAllow); } catch {}
+      try {
+        var aaRes = await window.devdeck.bridge.setAlwaysAllow($('alwaysAllowToggle').checked);
+        if (aaRes && aaRes.ok) sessionAlwaysAllow = $('alwaysAllowToggle').checked;
+        else { sessionAlwaysAllow = false; syncAlwaysAllowToggle(); if (aaRes) saveProblems.push('Always allow: ' + aaRes.error); }
+      } catch {}
     }
     // Bridge toggles
     if (hasBridge()) {
-      try { await window.devdeck.bridge.setSettings({ allowRemoteCommands: $('allowRemoteToggle').checked, autoApprovePaired: $('autoApproveToggle').checked }); } catch {}
+      try {
+        var brRes = await window.devdeck.bridge.setSettings({ allowRemoteCommands: $('allowRemoteToggle').checked, autoApprovePaired: $('autoApproveToggle').checked });
+        if (brRes && !brRes.ok) saveProblems.push('Bridge: ' + brRes.error);
+      } catch {}
     }
     // v1.1: tray + web fetch allowlist (main-process store).
     if (window.devdeck && window.devdeck.tray) {
@@ -1682,7 +1697,8 @@
     if (window.devdeck && window.devdeck.webfetch) {
       try {
         var domains = $('webDomainsInput').value.split(',').map(function (d) { return d.trim().toLowerCase(); }).filter(Boolean);
-        await window.devdeck.webfetch.setDomains(domains);
+        var wfRes = await window.devdeck.webfetch.setDomains(domains);
+        if (wfRes && !wfRes.ok) saveProblems.push('Web fetch: ' + wfRes.error);
       } catch {}
     }
     closeSettings();
@@ -1721,7 +1737,6 @@
     try {
       var st = await window.devdeck.bridge.getStatus();
       bridgeStatusCache = st;
-      bridgeToken = st.token || null;
       var statusEl = $('bridgeStatus');
       if (statusEl) {
         statusEl.textContent = st.running
@@ -1732,7 +1747,7 @@
       var pillEl = $('bridgeText');
       if (pillEl) pillEl.textContent = st.running ? 'Bridge: :' + st.port + (st.allowRemoteCommands ? ' · remote ON' : ' · remote OFF') : 'Bridge: off';
       $('deviceIdText').textContent = st.deviceId || '—';
-      $('pairingCodeText').textContent = st.pairingCode || '— — —';
+      $('pairingCodeText').textContent = st.codeExpired ? 'Expired — reveal for a fresh code' : 'Hidden — reveal to pair (expires in 10 min)';
       $('tokenMaskedText').textContent = st.tokenMasked || '—';
       var remote = $('allowRemoteToggle');
       if (remote) remote.checked = !!st.allowRemoteCommands;
@@ -1749,6 +1764,16 @@
             var span = document.createElement('span');
             span.textContent = c.name + ' — paired ' + new Date(c.pairedAt).toLocaleString();
             row.appendChild(span);
+            if (c.id && window.devdeck.bridge.revokeClient) {
+              var btn = document.createElement('button');
+              btn.textContent = 'Revoke';
+              btn.addEventListener('click', async function () {
+                var res = await window.devdeck.bridge.revokeClient(c.id);
+                if (res && res.ok) { toast('Client revoked.'); loadBridgeStatus(); }
+                else toast(res && res.error ? res.error : 'Could not revoke client.');
+              });
+              row.appendChild(btn);
+            }
             clients.appendChild(row);
           });
         }
@@ -1985,7 +2010,8 @@
       var cur = await window.devdeck.pc.getSettings();
       var next = cur.allowedFolders.slice();
       if (!next.includes(folder)) next.push(folder);
-      await window.devdeck.pc.setSettings({ allowedFolders: next });
+      var addRes = await window.devdeck.pc.setSettings({ allowedFolders: next });
+      if (addRes && !addRes.ok) { toast(addRes.error); return; }
       $('newFolderInput').value = '';
       pcPaths = null;
       loadAllowedFolders();
@@ -1998,12 +2024,19 @@
     });
 
     // Bridge & Pairing buttons
-    $('btnCopyCode').addEventListener('click', function () {
-      if (bridgeStatusCache) copyText(bridgeStatusCache.pairingCodeRaw || bridgeStatusCache.pairingCode || '', 'Pairing code');
+    $('btnCopyCode').addEventListener('click', async function () {
+      // Native dialog in main shows the code; it never enters this page.
+      if (hasBridge() && window.devdeck.bridge.revealPairingCode) {
+        var res = await window.devdeck.bridge.revealPairingCode();
+        if (res && !res.ok) toast(res.error);
+        loadBridgeStatus();
+      }
     });
-    $('btnCopyToken').addEventListener('click', function () {
-      if (bridgeStatusCache && bridgeStatusCache.token) copyText(bridgeStatusCache.token, 'Bridge token');
-      else toast('No token loaded yet.');
+    $('btnCopyToken').addEventListener('click', async function () {
+      if (hasBridge() && window.devdeck.bridge.copyToken) {
+        var res = await window.devdeck.bridge.copyToken();
+        toast(res && res.ok ? 'Master token copied.' : (res && res.error ? res.error : 'Token not copied.'));
+      }
     });
     $('btnRotateCode').addEventListener('click', async function () {
       if (!hasBridge()) return;
@@ -2015,7 +2048,6 @@
       if (!hasBridge()) return;
       var okRotate = await showConfirm({ title: 'Rotate the bridge token?', detail: 'Every paired client will be signed out and must pair again with the new code.', path: '' });
       if (!okRotate) return;
-      bridgeToken = null;
       await window.devdeck.bridge.rotateToken();
       await loadBridgeStatus();
       toast('Bridge token rotated. Paired clients must pair again.');
@@ -2024,7 +2056,6 @@
       if (!hasBridge()) return;
       var okRevoke = await showConfirm({ title: 'Revoke pairing?', detail: 'This rotates both the pairing code and the token and removes every paired client.', path: '' });
       if (!okRevoke) return;
-      bridgeToken = null;
       await window.devdeck.bridge.revokePairing();
       await loadBridgeStatus();
       toast('Pairing revoked. New code generated.');
@@ -2707,7 +2738,7 @@
 
   // ---------- init ----------
   function init() {
-    migrateApiKey();
+    migrateApiKey().then(loadSecureKeyIntoForm);
     applyTheme();
     updateModeLabels();
     if (!chats.length) newChat();

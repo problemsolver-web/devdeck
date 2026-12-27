@@ -1,0 +1,19 @@
+# Security-sensitive paths: every change here needs the owner's
+# line-by-line review before merge. A PR touching these files is
+# treated as hostile until proven otherwise — no exceptions for
+# bots or "small" diffs.
+.github/workflows/ @problemsolver-web
+.github/CODEOWNERS @problemsolver-web
+main.js @problemsolver-web
+preload.js @problemsolver-web
+pairing.js @problemsolver-web
+src/security.js @problemsolver-web
+src/pc-policy.js @problemsolver-web
+src/redact.js @problemsolver-web
+src/injection-scan.js @problemsolver-web
+src/mcp-client.js @problemsolver-web
+src/mcp-server.js @problemsolver-web
+src/tools.js @problemsolver-web
+package.json @problemsolver-web
+package-lock.json @problemsolver-web
+scripts/after-pack.js @problemsolver-web

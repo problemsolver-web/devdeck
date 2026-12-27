@@ -64,17 +64,47 @@ release line receives security fixes.
 - **Checkpoints before mutation.** Files are snapshotted before edit
   or delete and can be restored; deletes are never silent and an
   allowed root folder itself is never deleted.
+- **IPC trust boundary.** The renderer renders model output and
+  file content, so it is treated as untrusted: every IPC handler
+  validates the sender (main window, main frame, exact app file
+  URL), navigation/window-open/webviews are locked down, and all
+  web permissions are denied by default. Security-widening changes
+  (always-allow, wider PC/bridge access, MCP server registration
+  and execution, sending the API key to a new provider origin)
+  require a native OS confirmation dialog that page content cannot
+  click or spoof.
 - **Localhost-only bridge with pairing.** The bridge binds
-  `127.0.0.1:49200` only, never `0.0.0.0`. Every `/api/*` call needs
-  the pairing token; pairing uses a 6-digit code that rotates after
-  use, with lockout after 5 wrong codes (60 seconds). Remote bridge
-  commands are off by default, and destructive bridge commands still
-  prompt unless the user explicitly enabled auto-approve for paired
-  agents. Token rotation/revocation disconnects paired clients.
-- **Keys stay on the PC.** API keys are bring-your-own, stored in OS
-  credential storage (Electron `safeStorage`, DPAPI on Windows), sent
-  only to the provider base URL the user configured. No key ships in
-  this repo.
+  `127.0.0.1:49200` only, never `0.0.0.0`, and rejects non-local
+  `Host` headers and cross-origin requests (DNS-rebinding defence).
+  Every `/api/*` call needs a token; pairing uses a 6-digit code
+  that expires after 10 minutes, rotates after use, and locks out
+  with exponential backoff (60s → 5m → 15m) after 5 wrong codes.
+  Each paired client gets its **own** token, stored only as a
+  SHA-256 hash and individually revocable (Settings UI or
+  `POST /api/revoke`); the master token is stored
+  `safeStorage`-encrypted at rest and never handed to clients.
+  Remote bridge commands are off by default, destructive bridge
+  commands still prompt unless the user explicitly enabled
+  auto-approve, and sensitive reads (env vars, process/window
+  lists, memory search) from paired clients prompt too.
+  `/health` returns only `{"ok":true}`.
+- **Keys stay in the main process.** API keys are bring-your-own,
+  stored in OS credential storage (Electron `safeStorage`, DPAPI
+  on Windows), and are never sent to the renderer — chat requests
+  go through a main-process proxy that validates the destination
+  (https, or loopback http; new origins need native confirmation)
+  and attaches the key itself. The pairing code and master token
+  likewise never enter the renderer (native reveal/copy only).
+  No key ships in this repo.
+- **Supply chain.** CI runs the full test suite, a blocking
+  runtime-dependency audit (`npm audit --omit=dev`), and gitleaks
+  secret scanning over full history; all GitHub Actions are
+  SHA-pinned with least-privilege permissions. Release artifacts
+  ship with `SHA256SUMS.txt` generated after signing. Electron
+  fuses disable run-as-Node, `NODE_OPTIONS`, and CLI inspect in
+  packaged builds. Every PR — bots included — passes a documented
+  security review checklist before merge (see
+  `.github/PULL_REQUEST_TEMPLATE.md` and `.github/CODEOWNERS`).
 - **Secret redaction + prompt-injection scanning.** API keys, bearer
   tokens, GitHub tokens, JWTs, and password values are redacted in
   logs/transcripts before storage. File contents, tool output, and

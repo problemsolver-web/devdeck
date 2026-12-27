@@ -4,9 +4,12 @@
 # Before tagging, complete every item in docs/RELEASE-CHECKLIST.md.
 # The installer built here is UNSIGNED unless the code-signing
 # certificate is in GitHub Actions secrets (see docs/SIGNING.md):
-# the sign step runs only when the CERT_PASSWORD secret is set.
+# set CERT_PASSWORD plus either CERT_PFX_BASE64 (base64-encoded
+# .pfx, decoded to a temp file at build time) or CERT_PATH.
 # Never distribute an unsigned installer as a signed release, and
 # never commit the .pfx or its password.
+# SHA256SUMS.txt is generated AFTER signing, so the published hash
+# always matches the exact artifact users download.
 name: Release
 
 on:
@@ -14,31 +17,67 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: read
+
 jobs:
   build-windows:
     runs-on: windows-latest
+    # Job-level env: step `if:` conditions can read job env but NOT
+    # step env (the old workflow put CERT_PASSWORD in step env, so
+    # the sign step could never run — and its indentation was broken
+    # besides). Secrets are mapped here, once.
+    env:
+      CERT_PASSWORD: ${{ secrets.CERT_PASSWORD }}
+      CERT_PFX_BASE64: ${{ secrets.CERT_PFX_BASE64 }}
+      CERT_PATH: ${{ secrets.CERT_PATH }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '20'
           cache: npm
       - run: npm ci
       - run: npm run check
       - run: npm test
+      - name: Audit runtime dependencies (blocking)
+        run: npm audit --omit=dev --audit-level=high
       - # --publish never: on a tag electron-builder otherwise tries
         # implicit GitHub publishing and fails without GH_TOKEN;
         # this workflow uploads the installer as an artifact only.
         run: npm run dist -- --publish never
       - name: Sign installer (only when the signing secret is set)
         if: ${{ env.CERT_PASSWORD != '' }}
+        shell: pwsh
         run: |
-          signtool sign /f $env:CERT_PATH /p "$env:CERT_PASSWORD" /tr http://timestamp.digicert.com /td sha256 /fd sha256 dist\DevDeck-Setup-*.exe
-        env:
-          CERT_PATH: ${{ secrets.CERT_PATH }}
-          CERT_PASSWORD: ${{ secrets.CERT_PASSWORD }}
-      - name: Upload installer
-        uses: actions/upload-artifact@v4
+          $certPath = $env:CERT_PATH
+          if ($env:CERT_PFX_BASE64) {
+            $certPath = Join-Path $env:RUNNER_TEMP 'devdeck-signing.pfx'
+            [IO.File]::WriteAllBytes($certPath, [Convert]::FromBase64String($env:CERT_PFX_BASE64))
+          }
+          if (-not $certPath -or -not (Test-Path $certPath)) { throw 'Signing secret set but no certificate found (set CERT_PFX_BASE64 or CERT_PATH).' }
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" -ErrorAction SilentlyContinue |
+            Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $signtool) { $signtool = (Get-Command signtool -ErrorAction Stop).Source }
+          $exe = Get-ChildItem dist\DevDeck-Setup-*.exe | Select-Object -First 1 -ExpandProperty FullName
+          & $signtool sign /f $certPath /p "$env:CERT_PASSWORD" /tr http://timestamp.digicert.com /td sha256 /fd sha256 $exe
+          if ($LASTEXITCODE -ne 0) { throw "signtool sign failed ($LASTEXITCODE)" }
+          & $signtool verify /pa $exe
+          if ($LASTEXITCODE -ne 0) { throw "signtool verify failed ($LASTEXITCODE)" }
+          if ($env:CERT_PFX_BASE64) { Remove-Item $certPath -Force }
+      - name: Generate SHA256SUMS
+        shell: pwsh
+        run: |
+          $lines = Get-ChildItem dist\DevDeck-Setup-*.exe | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)"
+          }
+          $lines | Set-Content dist\SHA256SUMS.txt -Encoding ascii
+          Get-Content dist\SHA256SUMS.txt
+      - name: Upload installer and checksums
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: DevDeck-Setup-${{ github.ref_name }}
-          path: dist/DevDeck-Setup-*.exe
+          path: |
+            dist/DevDeck-Setup-*.exe
+            dist/SHA256SUMS.txt

@@ -16,6 +16,13 @@
     needsKey: true,
     chat: async function (messages, options) {
       var opts = options || {};
+      // Desktop app: main holds the key and makes the request.
+      // Direct fetch below is only for callers that pass their own
+      // key explicitly (tests / embedding) — the DevDeck renderer
+      // never has the key.
+      if (!opts.apiKey && window.DevDeckProviders.canProxy()) {
+        return window.DevDeckProviders.proxyChat('openai', messages, opts);
+      }
       if (!opts.apiKey) {
         throw new Error('No API key set. Open Settings, choose the OpenAI-compatible provider, and add your own API key — or switch back to the Demo provider.');
       }

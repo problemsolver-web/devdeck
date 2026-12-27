@@ -3,6 +3,9 @@
 # that the app starts under a virtual display (bridge health + a
 # rejected pairing attempt). It does NOT build the Windows installer
 # (that happens in release.yml, on a Windows runner, after signing).
+# Supply-chain gates: runtime dependency audit is BLOCKING, secret
+# scanning (gitleaks, full history) is BLOCKING, every action is
+# SHA-pinned, and permissions are least-privilege (read-only).
 name: CI
 
 on:
@@ -11,12 +14,15 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '20'
           cache: npm
@@ -28,24 +34,45 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb > /dev/null
           xvfb-run -a npx electron . --no-sandbox > /tmp/devdeck.log 2>&1 &
           sleep 12
-          curl -s http://127.0.0.1:49200/health
-          echo
+          # /health is intentionally minimal: {"ok":true} only.
+          test "$(curl -s http://127.0.0.1:49200/health)" = '{"ok":true}'
+          # DNS-rebinding style request (foreign Host) must be refused.
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:49200/health)" = '403'
           # Wrong pairing code must be rejected, not accepted.
           curl -s -X POST http://127.0.0.1:49200/api/pair \
-            -H "Content-Type: application/json" -d '{"code":"000000"}'
-          echo
+            -H "Content-Type: application/json" -d '{"code":"000000"}' | grep -q '"ok":false'
           pkill -f "electron ." || true
 
   audit:
     runs-on: ubuntu-latest
-    # Report-only until the first published run shows the baseline;
-    # then drop continue-on-error so new high/critical vulns fail CI.
-    continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '20'
           cache: npm
       - run: npm ci
-      - run: npm audit --audit-level=high
+      # BLOCKING: vulnerabilities in shipped (runtime) dependencies
+      # fail CI. Runtime deps are what users actually run.
+      - name: Audit runtime dependencies (blocking)
+        run: npm audit --omit=dev --audit-level=high
+      # Report-only, with justification: the remaining high alerts
+      # are dev-only transitive deps of electron-builder 26.18.0
+      # (tar, minimatch), patched only in majors (tar 8, minimatch
+      # 11) that electron-builder has not adopted yet. They never
+      # ship in the app. This step keeps them visible every run;
+      # Dependabot tracks them, and it becomes blocking once
+      # electron-builder adopts the fixed majors.
+      - name: Audit all dependencies incl. dev (report-only, see justification above)
+        continue-on-error: true
+        run: npm audit --audit-level=high
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history: a secret deleted in a later commit still counts
+      - uses: gitleaks/gitleaks-action@dcedce43c6f43de0b836d1fe38946645c9c638dc # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

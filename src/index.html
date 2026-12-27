@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https: http:; font-src 'self';" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none';" />
 <title>DevDeck</title>
 <link rel="stylesheet" href="styles.css" />
 </head>
@@ -336,7 +336,7 @@
           <input id="apiKeyInput" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false" />
           <button id="btnToggleKey" class="btn-ghost small" type="button">Show</button>
         </div>
-        <p class="help">Stored only on this PC. Leave blank to stay in demo mode. Never share your key.</p>
+        <p class="help">Stored only on this PC, in OS credential storage. DevDeck never shows it back — leave blank to keep the saved key. Never share your key.</p>
       </div>
 
       <div class="field-row">
@@ -421,17 +421,17 @@
         <div class="bridge-status" id="bridgeStatus">Loading bridge status…</div>
         <div class="pairing-box">
           <div><small class="muted">Device ID</small><div class="mono" id="deviceIdText">—</div></div>
-          <div><small class="muted">Pairing code (6 digits — share this once to pair a client)</small><div class="pairing-code" id="pairingCodeText">— — —</div></div>
+          <div><small class="muted">Pairing code (6 digits, expires in 10 minutes — revealed in a native dialog, never shown in this page)</small><div class="pairing-code" id="pairingCodeText">— — —</div></div>
           <div><small class="muted">Bridge token</small><div class="mono" id="tokenMaskedText">—</div></div>
         </div>
         <div class="button-row">
-          <button id="btnCopyCode" class="btn-ghost small" type="button">Copy pairing code</button>
-          <button id="btnCopyToken" class="btn-ghost small" type="button">Copy token</button>
+          <button id="btnCopyCode" class="btn-ghost small" type="button">Reveal pairing code</button>
+          <button id="btnCopyToken" class="btn-ghost small" type="button">Copy master token</button>
           <button id="btnRotateCode" class="btn-ghost small" type="button">Rotate code</button>
           <button id="btnRotateToken" class="btn-ghost small" type="button">Rotate token</button>
           <button id="btnRevokePairing" class="btn-ghost small danger-text" type="button">Revoke pairing</button>
         </div>
-        <p class="help">Pairing: a client sends the 6-digit code once to <span class="mono">POST /api/pair</span> and gets the token. The code is then rotated automatically. Rotating the token signs out every paired client. Revoking does both.</p>
+        <p class="help">Pairing: a client sends the 6-digit code once to <span class="mono">POST /api/pair</span> and gets its own revocable token (stored here only as a hash). The code expires after 10 minutes and rotates after one use. Rotating the master token signs out every paired client; each client can also be revoked individually below.</p>
         <label class="toggle-row">
           <span>Allow remote commands <span class="muted">(paired clients, default OFF)</span></span>
           <input id="allowRemoteToggle" type="checkbox" />

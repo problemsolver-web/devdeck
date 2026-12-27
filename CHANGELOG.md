@@ -6,6 +6,27 @@ machine (Asia/Dhaka, 2026-11-28 for v1.0.0 work).
 
 ## [Unreleased]
 
+- Security hardening (audit fixes, `tests/security-hardening.test.js`):
+  IPC sender-frame validation on every handler (main window, main
+  frame, exact app URL; quick overlay limited to its two channels),
+  navigation/window-open/webview lock, web permissions denied by
+  default; native OS confirmation for always-allow grants, PC/bridge
+  access widening, MCP server register/execute, and first use of a
+  new provider origin; API key, pairing code, and master token no
+  longer enter the renderer (main-process provider proxy, native
+  reveal/copy, status-only IPC, MCP secret args masked); CSP
+  `connect-src 'none'`. Bridge: Host/Origin validation, pairing
+  code 10-minute expiry + exponential lockout backoff, per-client
+  tokens (hash-stored, individually revocable, `POST /api/revoke`),
+  master token `safeStorage`-encrypted at rest, minimal `/health`,
+  sensitive bridge reads prompt. CI: blocking runtime audit,
+  gitleaks full-history scan, SHA-pinned actions, least-privilege
+  permissions. Release: signing step fixed (job-level env + base64
+  cert decode + verify), `SHA256SUMS.txt` after signing. Electron
+  fuses (runAsNode/NODE_OPTIONS/inspect off) via afterPack. PR gate:
+  CODEOWNERS for security-sensitive paths + security checklist in
+  the PR template.
+
 - Open-source readiness: root `SECURITY.md` (private vulnerability
   reporting enabled on GitHub, supported versions, security model),
   `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), bug/feature issue

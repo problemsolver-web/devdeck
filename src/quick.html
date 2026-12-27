@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none';" />
 <title>DevDeck Quick</title>
 <link rel="stylesheet" href="styles.css" />
 <style>
@@ -23,20 +24,6 @@
     <input id="quickInput" type="text" placeholder="Ask DevDeck…" autocomplete="off" autofocus />
     <div id="quickHint">Ctrl+Alt+Space toggles this window &nbsp;·&nbsp; Esc closes it</div>
   </div>
-  <script>
-    (function () {
-      var input = document.getElementById('quickInput');
-      function submit() {
-        var text = input.value.trim();
-        if (!text) { if (window.devdeck) window.devdeck.quick.hide(); return; }
-        if (window.devdeck) window.devdeck.quick.submit(text);
-      }
-      input.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') submit();
-        if (e.key === 'Escape' && window.devdeck) window.devdeck.quick.hide();
-      });
-      input.focus();
-    })();
-  </script>
+  <script src="quick.js"></script>
 </body>
 </html>

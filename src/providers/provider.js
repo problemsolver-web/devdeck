@@ -61,10 +61,45 @@
     return !!registry[id];
   }
 
+  // Main-process chat proxy (desktop app): the API key stays in
+  // main; the renderer sends only messages/model/baseUrl. Returns
+  // the same shapes as chat(): plain string, or { text, toolCalls,
+  // usage } when tools were given. Throws on failure.
+  async function proxyChat(providerId, messages, options) {
+    var opts = options || {};
+    var res = await window.devdeck.provider.chat({
+      providerId: providerId,
+      messages: messages,
+      model: opts.model,
+      baseUrl: opts.baseUrl,
+      temperature: opts.temperature,
+      tools: opts.tools,
+      toolChoice: opts.toolChoice
+    });
+    if (!res || !res.ok) throw new Error(res && res.error ? res.error : 'Provider request failed.');
+    if (!res.hasTools) {
+      if (!res.text) throw new Error('The provider returned an empty reply.');
+      if (opts.onToken) {
+        var words = res.text.split(/(?<=\s)/);
+        for (var i = 0; i < words.length; i++) {
+          opts.onToken(words[i]);
+          await new Promise(function (r) { setTimeout(r, 8); });
+        }
+      }
+      return res.text;
+    }
+    return { text: res.text || '', toolCalls: res.toolCalls || [], usage: res.usage || { promptTokens: 0, completionTokens: 0 } };
+  }
+  function canProxy() {
+    return !!(window.devdeck && window.devdeck.provider && window.devdeck.provider.chat);
+  }
+
   window.DevDeckProviders = {
     register: register,
     get: get,
     list: list,
-    has: has
+    has: has,
+    proxyChat: proxyChat,
+    canProxy: canProxy
   };
 })();

@@ -191,7 +191,7 @@ test('proof 1.8 B1: main.js refuses executable extensions in open-path (wiring)'
 
 test('proof 1.8 S2: main enforces approval for ALL sources, not just bridge (wiring)', () => {
   assert.ok(MAIN_SRC.includes('function actionNeedsApproval'), 'main.js must have an actionNeedsApproval gate');
-  assert.ok(MAIN_SRC.includes('if (actionNeedsApproval(name) && !(opts && opts.skipApproval))'), 'executePcAction must call the gate');
+  assert.ok(MAIN_SRC.includes('(actionNeedsApproval(name) || sensitiveBridgeRead) && !(opts && opts.skipApproval)'), 'executePcAction must call the gate (incl. sensitive bridge reads)');
   // skipApproval exists only so focus-window (already approved)
   // does not prompt twice for its internal open-app — pin it to
   // that single internal caller.
@@ -223,7 +223,7 @@ test('proof 1.8 S7: main.js accepts subprotocol and auth-frame WS auth (wiring)'
 });
 
 test('proof 1.8 S9: store:delete refuses the sensitive keys (wiring)', () => {
-  const del = MAIN_SRC.slice(MAIN_SRC.indexOf("ipcMain.handle('store:delete'"));
+  const del = MAIN_SRC.slice(MAIN_SRC.indexOf("handleIpc('store:delete'"));
   assert.ok(del.includes('pairing') && del.includes('secureKey') && del.includes('pcSettings') && del.includes('bridgeSettings'), 'store:delete must protect pairing/secureKey/pcSettings/bridgeSettings');
 });
 
