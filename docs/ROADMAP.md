@@ -1,5 +1,11 @@
 # DevDeck roadmap — the #1 program
 
+> Written for 1.2.0 and extended for 1.3.0 (November 2026). The
+> tool and test counts below are from those versions. Since then:
+> DevDeck is public on GitHub (December 2026) and the current
+> release is 1.8.4, with 86 tools and 346 tests. See
+> [CHANGELOG.md](../CHANGELOG.md).
+
 DevDeck 1.2.0 is the "#1 program" release. This file says what
 that program actually is: what 1.2.0 closes, what remains, and
 what the next release must do. It is written to be read next to
@@ -86,15 +92,16 @@ layer costing ~27 points with a 3B model. 1.3.0 answers it in code:
 These are structural, not feature gaps. No release that only
 writes code can close them:
 
-- **Stars / users / community (0 stars, unpublished).** DevDeck
-  has no public repo, no users, no bug reports, no contributors.
+- **Stars / users / community.** DevDeck has been public since
+  December 2026 and is still a young project with one maintainer.
   Rivals have 27k–392k stars (late Nov 2026) and daily releases.
-  The only fix is publishing, and then earning trust over time.
+  The only fix is earning trust over time.
   There is no shortcut: a release that claims community it does
   not have is lying.
-- **A real Windows run.** 110 tests and a headless screenshot ran
-  in a Linux VM. The installer has never been built or run on
-  Windows. Until `docs/RELEASE-CHECKLIST.md` is worked through on
+- **A real Windows run.** At 1.2.0, 110 tests and a headless
+  screenshot ran in a Linux VM. The release workflow has since run
+  the tests and built the installer on a Windows runner, but nobody
+  has installed it on a clean Windows machine. Until `docs/RELEASE-CHECKLIST.md` is worked through on
   a real Windows 10/11 machine, every Windows claim is
   "verified on Linux, believed on Windows".
 - **Cloud always-on.** Tray + `--daemon` + Scheduled Task is a
@@ -126,9 +133,9 @@ writes code can close them:
 
 In order, and none of them is "add more tools":
 
-1. **Publish it.** Public repo, real README, MIT licence,
-   `v1.2.0` tag, winget manifest submitted. Without this,
-   everything else is rehearsal.
+1. **Publish it.** Public repo, real README, MIT licence and a
+   release tag: done in December 2026 (`v1.8.4`). Still open:
+   winget manifest submitted.
 2. **Run it on real Windows and say so.** Build the installer,
    clean-machine install test, sign it, fill in the SHA-256.
    Replace `<username>` with the real username — done 2026-11-29:
