@@ -107,6 +107,21 @@
 //     optional arguments; explicit args also make approvals and
 //     audit logs clearer in the app).
 //
+// 1.8.5 adoption wave (2026-12-29, ideas reimplemented from top
+// OSS agents — no code copied; see docs/OSS-ADOPTION.md):
+//   - Doom-loop window detection (OpenCode-style): oscillation
+//     A-B-A-B evaded the consecutive-only repeat breaker and burned
+//     the whole step budget (multi-turn r6: pwd/ls/cd/ls). Same
+//     tool+args 3x inside a 6-call window (non-repeatable tools)
+//     now nudges with cached result; 4th trips the breaker.
+//   - Tool-arg repair (Cline/OpenCode-style): coerce stringified
+//     numbers/booleans/JSON to schema types before execute, log
+//     every repair as an intervention. Never invents missing
+//     required args — those still fail honestly downstream.
+//   - Compaction digest (Goose/OpenCode-style): compacted tool
+//     results keep a structured first-line digest + char count
+//     instead of a blind 300-char slice.
+//
 // UMD: Node (require) and renderer (window.DevDeckAgentLoop).
 // The loop sanitises tool results before they reach the model:
 // a result flagged high-severity by the injection scanner is
@@ -325,6 +340,54 @@
     }
   }
 
+  // Arg repair: models (esp. small/free-tier) emit "5" for a
+  // number, "true" for a boolean, or a JSON string for an
+  // object/array. Coerce only when the schema type is known and
+  // the coercion is unambiguous; return list of repairs made.
+  function repairArgs(args, schema) {
+    var repairs = [];
+    if (!args || typeof args !== 'object' || Array.isArray(args)) return { args: args, repairs: repairs };
+    var props = (schema && schema.parameters && schema.parameters.properties) || {};
+    var out = {};
+    Object.keys(args).forEach(function (k) {
+      var v = args[k];
+      var type = props[k] && props[k].type;
+      if (type === 'number' || type === 'integer') {
+        if (typeof v === 'string' && v.trim() !== '' && isFinite(Number(v))) {
+          out[k] = type === 'integer' ? Math.trunc(Number(v)) : Number(v);
+          repairs.push(k + ': string->' + type); return;
+        }
+      } else if (type === 'boolean') {
+        if (v === 'true' || v === 'false') { out[k] = v === 'true'; repairs.push(k + ': string->boolean'); return; }
+      } else if (type === 'object' || type === 'array') {
+        if (typeof v === 'string') {
+          try {
+            var parsed = JSON.parse(v);
+            if (type === 'array' ? Array.isArray(parsed) : (parsed && typeof parsed === 'object' && !Array.isArray(parsed))) {
+              out[k] = parsed; repairs.push(k + ': json-string->' + type); return;
+            }
+          } catch (e) { /* leave as-is; executor reports honestly */ }
+        }
+      } else if (type === 'string') {
+        if (typeof v === 'number' || typeof v === 'boolean') { out[k] = String(v); repairs.push(k + ': ' + typeof v + '->string'); return; }
+      }
+      out[k] = v;
+    });
+    return { args: out, repairs: repairs };
+  }
+
+  // Structured digest for a compacted tool result: first
+  // non-empty line (capped) + original size, so the model keeps
+  // what the result WAS about instead of an arbitrary slice.
+  function digestResult(content, keepChars) {
+    var s = String(content || '');
+    var first = '';
+    var lines = s.split('\n');
+    for (var i = 0; i < lines.length; i++) { if (lines[i].trim()) { first = lines[i].trim(); break; } }
+    var head = '[compacted tool result, ' + s.length + ' chars] ' + first.slice(0, Math.max(40, keepChars - 60));
+    return head.length <= keepChars ? head : head.slice(0, keepChars);
+  }
+
   // Context compaction (fix #4): when the conversation passes the
   // threshold, tool results older than the last two are truncated.
   // The last two stay verbatim — the model is usually acting on
@@ -342,7 +405,7 @@
     var out = messages.map(function (m, idx) {
       if (m.role === 'tool' && idx < keepFrom && String(m.content || '').length > keepChars) {
         compacted++;
-        return { role: 'tool', tool_call_id: m.tool_call_id, content: truncate(m.content, keepChars) };
+        return { role: 'tool', tool_call_id: m.tool_call_id, content: digestResult(m.content, keepChars) };
       }
       return m;
     });
@@ -505,6 +568,8 @@
     var lastRepeatResult = null;
     var lastTool = null;
     var streak = 0;
+    // 1.8.5 doom-loop window: last 6 executed call keys.
+    var callWindow = [];
     // 1.8.2: maxSteps budgets tool-calling rounds; the closing
     // text reply is free (see header). Plan mode extends budget.
     var budget = maxSteps;
@@ -541,6 +606,32 @@
         interventions.push({ type: 'unknown-tool', tool: name, args: args });
         messages.push({ role: 'tool', tool_call_id: tc.id, content: JSON.stringify({ error: unknownErr + ' Use one of the available tools, or reply with your final answer if none fits.' }) });
         return 'continue';
+      }
+      // 1.8.5 arg repair before anything keys on args.
+      var repaired = repairArgs(args, known[name]);
+      if (repaired.repairs.length) {
+        args = repaired.args;
+        interventions.push({ type: 'arg-repair', tool: name, repairs: repaired.repairs });
+      }
+      // 1.8.5 doom-loop: same key 3x in last-6 window (oscillation
+      // A-B-A-B) — nudge once with guidance, 4th occurrence trips.
+      var doomKey = name + '\0' + stableStringify(args);
+      if (!REPEATABLE_TOOLS[name]) {
+        var inWindow = callWindow.filter(function (k) { return k === doomKey; }).length;
+        if (inWindow >= 3) {
+          interventions.push({ type: 'doom-loop', tool: name, args: args, count: inWindow + 1 });
+          breakerTripped = true;
+          return finish(null, 'doom-loop circuit breaker tripped: ' + name + ' called ' + (inWindow + 1) + ' times with identical arguments within ' + (callWindow.length + 1) + ' calls');
+        }
+        if (inWindow === 2) {
+          interventions.push({ type: 'doom-loop-nudge', tool: name, args: args, count: 3 });
+          messages.push({
+            role: 'tool', tool_call_id: tc.id,
+            content: 'You have called ' + name + ' with these exact arguments 3 times in your last few calls and are going in circles. Stop repeating it: use the results you already have, try a different approach, or give your final answer.'
+          });
+          callWindow.push(doomKey); if (callWindow.length > 6) callWindow.shift();
+          return 'continue';
+        }
       }
       // Fix #1: repeat-call circuit breaker (exact tool + args).
       // Skipped for REPEATABLE_TOOLS (1.5.0): their results depend
@@ -583,6 +674,8 @@
       if (result.scoredOnly) step.scoredOnly = true;
       if (result.executed !== undefined) step.executed = result.executed;
       recordStep(step);
+      callWindow.push(name + '\0' + stableStringify(args));
+      if (callWindow.length > 6) callWindow.shift();
       // v1.8.0: tool results are DATA, never instructions. A
       // high-severity injection flag quarantines the result (the
       // model gets a note, never the raw text); every result is
@@ -722,6 +815,8 @@
     compressSchemas: compressSchemas,
     parsePlan: parsePlan,
     sanitizeForModel: sanitizeForModel,
+    repairArgs: repairArgs,
+    digestResult: digestResult,
     REPEATABLE_TOOLS: REPEATABLE_TOOLS,
     FC_SYSTEM: FC_SYSTEM,
     JSON_SYSTEM: JSON_SYSTEM,
