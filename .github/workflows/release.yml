@@ -16,6 +16,10 @@ on:
   push:
     tags:
       - 'v*'
+  # Manual dispatch builds the installer from the selected branch
+  # (used to publish the unsigned v1.8.4 installer asset without
+  # moving the existing v1.8.4 tag).
+  workflow_dispatch:
 
 permissions:
   contents: read

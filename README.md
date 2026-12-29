@@ -382,6 +382,14 @@ Full policy, supported versions, and private vulnerability reporting: [SECURITY.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, the PR process, and good-first-issue guidance, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Please read the ground rules there — especially: no fake Muse integrations, no secrets in code, PC control stays safe, and the bridge stays localhost-only. Security problems: [SECURITY.md](SECURITY.md), never a public issue.
 
+## Code signing policy
+
+DevDeck is applying for free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). Until that application is approved, DevDeck installers are **unsigned** — Windows SmartScreen may warn on first run, and you should verify the SHA-256 in `SHA256SUMS.txt` on the release page before installing.
+
+- **Committers and reviewers:** Shaimum Chowdhury ([@problemsolver-web](https://github.com/problemsolver-web)). Every external pull request is reviewed by the maintainer before merge.
+- **Approvers:** Shaimum Chowdhury ([@problemsolver-web](https://github.com/problemsolver-web)) approves every signing request.
+- **Privacy policy:** [docs/PRIVACY.md](docs/PRIVACY.md)
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Copyright © 2026 Polash and DevDeck contributors.
