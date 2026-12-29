@@ -193,7 +193,10 @@ test('1.3 loop: compaction truncates old tool results and keeps the last two', (
   ];
   const out = agentLoop.compactMessages(messages, 12000, 300);
   assert.equal(out.compacted, 1, 'only the oldest tool result is compacted; the last two stay verbatim');
-  assert.equal(out.messages[3].content.length, 300 + '\n[…truncated to 300 chars…]'.length);
+  // 1.8.5: structured digest replaces blind truncation — bounded
+  // by keepChars and labelled with original size.
+  assert.ok(out.messages[3].content.length <= 300);
+  assert.match(out.messages[3].content, /compacted tool result, 5000 chars/);
   assert.equal(out.messages[5].content, 'B'.repeat(5000));
   assert.equal(out.messages[7].content, 'C'.repeat(5000));
 });
