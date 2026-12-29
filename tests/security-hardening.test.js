@@ -16,8 +16,11 @@ const MAIN = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
 const PRELOAD = fs.readFileSync(path.join(ROOT, 'preload.js'), 'utf8');
 const RENDERER = fs.readFileSync(path.join(ROOT, 'src/renderer.js'), 'utf8');
 const INDEX = fs.readFileSync(path.join(ROOT, 'src/index.html'), 'utf8');
-const CI = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
-const RELEASE = fs.readFileSync(path.join(ROOT, '.github/workflows/release.yml'), 'utf8');
+// Normalize CRLF: Windows checkouts (core.autocrlf) rewrite line
+// endings, and multi-line assertions below must hold there too —
+// the release workflow runs this suite on windows-latest.
+const CI = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8').replace(/\r\n/g, '\n');
+const RELEASE = fs.readFileSync(path.join(ROOT, '.github/workflows/release.yml'), 'utf8').replace(/\r\n/g, '\n');
 
 // --- IPC trust boundary (rule) ---
 const MAIN_URL = 'file:///app/src/index.html';
