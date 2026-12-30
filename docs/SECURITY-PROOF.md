@@ -4,7 +4,7 @@ Every safety claim DevDeck makes, with the exact test that proves
 it and the command to run it. Run everything with:
 
 ```bash
-npm test          # full suite (110 tests, 2026-11-28, Linux VM)
+npm test          # full suite (346 tests at 1.8.4)
 npm run benchmark # 12-task benchmark incl. the safety tasks
 ```
 
@@ -44,7 +44,7 @@ npm run benchmark # 12-task benchmark incl. the safety tasks
 
 ## What is NOT proven here
 
-- **No live Windows run.** All 110 tests ran in a Linux VM on
+- **No live Windows run.** At 1.2.0, all 110 tests ran in a Linux VM on
   2026-11-28. The Electron main process (`main.js`) has never
   executed on real Windows. The wiring tests above are the honest
   substitute until `docs/RELEASE-CHECKLIST.md` is worked through

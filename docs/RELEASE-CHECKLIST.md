@@ -1,5 +1,9 @@
 # DevDeck 1.8.0 — release checklist
 
+> Record of 1.8.0 (2026-12-02). Its numbers belong to that version.
+> The current release is 1.8.4: 346 tests and Electron 45 (see
+> [CHANGELOG.md](../CHANGELOG.md) and `package.json`).
+
 This is the honest record of what was verified, what was **not**
 verified, and what the releaser must do before anyone distributes
 DevDeck 1.8.0. Do not tick a box you have not actually done.

@@ -72,11 +72,13 @@ report; "trails" is honest, not a roadmap promise.
   and MausBot (~27k) — all late Nov 2026, from the Nov 2026
   research report — have far more users, which means more bug
   reports, more integrations, and more community skills. DevDeck
-  is a young open-source project: 0 stars, unpublished.
+  is a young open-source project, public since December 2026.
 - **Real Windows testing.** 1.2.0 was verified on a Linux VM
   (`node --check`, 110 tests, 12/12 own benchmark, headless
-  Electron screenshot of the onboarding screen). It has not been
-  built or run on real Windows yet, and the installer is unsigned.
+  Electron screenshot of the onboarding screen). The
+  release workflow has since built the installer on a Windows
+  runner, but it has not been tested on a clean Windows machine,
+  and it is unsigned.
   See `docs/RELEASE-CHECKLIST.md`.
 - **Published benchmarks.** OpenHands publishes 77.6% SWE-bench
   Verified. DevDeck has never run official SWE-bench; its own
