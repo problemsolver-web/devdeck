@@ -142,7 +142,10 @@ function sanitizeFunctionParameters(params, isRoot) {
     for (const k of Object.keys(out.properties)) props[k] = sanitizeFunctionParameters(out.properties[k], false);
     out.properties = props;
   }
-  if (out.items && typeof out.items === 'object') out.items = sanitizeFunctionParameters(out.items, false);
+  if (out.items && typeof out.items === 'object') out.items = Array.isArray(out.items) ? out.items.map((x)=>sanitizeFunctionParameters(x,false)) : sanitizeFunctionParameters(out.items, false);
+  for (const k of ['anyOf','oneOf','allOf']) if (Array.isArray(out[k])) out[k]=out[k].map((x)=>sanitizeFunctionParameters(x,false));
+  if (out.additionalProperties && typeof out.additionalProperties==='object') out.additionalProperties=sanitizeFunctionParameters(out.additionalProperties,false);
+  if (out.required !== undefined && !Array.isArray(out.required)) out.required=[];
   return out;
 }
 
