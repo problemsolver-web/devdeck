@@ -175,10 +175,10 @@
   };
 
   var FC_SYSTEM_BASE = 'You are Deck, an AI assistant that does things on a Windows PC through tools. '
-    + 'Use the tools provided to complete the task. Pass every argument the request specifies or implies, including optional ones — do not omit an argument just because it has a default. When you have the final answer, reply with it as plain text and call no further tools.';
+    + 'Use the tools provided to complete the task. Pass every argument the request specifies or implies, including optional ones — do not omit an argument just because it has a default. Be economical: batch independent calls in one reply, do not make exploratory calls when the request or history already gives the needed path or value, and do not re-check state you just changed. When you have the final answer, reply with it as plain text and call no further tools.';
   var JSON_SYSTEM_BASE = 'You are Deck, an AI assistant that does things on a Windows PC through tools. '
     + 'To use a tool, reply with exactly one JSON object: {"tool": "<tool id>", "args": {...}}. '
-    + 'Use only the tool ids listed below. Pass every argument the request specifies or implies, including optional ones — do not omit an argument just because it has a default. When you have the final answer, reply with exactly one JSON object: {"final": "<your answer>"}. '
+    + 'Use only the tool ids listed below. Pass every argument the request specifies or implies, including optional ones — do not omit an argument just because it has a default. Be economical: do not make exploratory calls when the request or history already gives the needed path or value, and do not re-check state you just changed. When you have the final answer, reply with exactly one JSON object: {"final": "<your answer>"}. '
     + 'Do not add any other text.';
   // Plan mode (1.4.0): before acting, the model writes a short plan
   // as one JSON object. The plan is injected into the main system
@@ -276,17 +276,25 @@
     return (schemas || []).map(function (s) {
       var out = { id: s.id, name: s.name, description: String(s.description || '').slice(0, max) };
       var params = s.parameters || {};
-      var props = {};
-      var srcProps = (params.properties) || {};
-      Object.keys(srcProps).forEach(function (k) {
-        var p = srcProps[k] || {};
-        var np = { type: p.type };
-        if (p.enum) np.enum = p.enum;
-        if (p.items) np.items = p.items;
-        if (p.properties) np.properties = p.properties;
-        props[k] = np;
-      });
-      out.parameters = { type: 'object', properties: props, required: params.required || [] };
+      function clean(node) {
+        if (!node || typeof node !== 'object' || Array.isArray(node)) return { type: 'string' };
+        var np = {};
+        ['type','enum','default','format','minimum','maximum','minLength','maxLength','pattern','minItems','maxItems','additionalProperties'].forEach(function(k){
+          if (node[k] !== undefined) np[k] = (k==='additionalProperties' && node[k] && typeof node[k]==='object') ? clean(node[k]) : node[k];
+        });
+        if (node.items) np.items = Array.isArray(node.items) ? node.items.map(clean) : clean(node.items);
+        ['anyOf','oneOf','allOf'].forEach(function(k){ if (Array.isArray(node[k])) np[k]=node[k].map(clean); });
+        if (node.properties && typeof node.properties==='object') {
+          np.properties={};
+          Object.keys(node.properties).forEach(function(k){ np.properties[k]=clean(node.properties[k]); });
+          np.required = Array.isArray(node.required) ? node.required.slice() : [];
+        }
+        return np;
+      }
+      out.parameters = clean(params);
+      if (!out.parameters.type) out.parameters.type='object';
+      if (!out.parameters.properties) out.parameters.properties={};
+      if (!out.parameters.required) out.parameters.required=[];
       return out;
     });
   }
@@ -593,6 +601,11 @@
       var safe = sanitizeForModel(resultText(result));
       if (safe.quarantined) interventions.push({ type: 'quarantined', tool: name, args: args, reason: 'tool result flagged high-severity by the injection scanner' });
       var feedback = safe.text;
+      var roundsLeft = budget - toolRounds;
+      if (roundsLeft <= 1) {
+        feedback += '\nStep budget: ' + Math.max(roundsLeft,0) + ' tool round(s) left. Finish with the essential call(s) in your next reply or give your final answer — no exploratory calls.';
+        interventions.push({ type: 'budget-warning', roundsLeft: Math.max(roundsLeft,0) });
+      }
       if (streak === STREAK_NUDGE_AT) {
         feedback += '\nNote: you have now called ' + name + ' ' + STREAK_NUDGE_AT + ' times in a row. If you have enough to answer, reply with your final answer instead of calling again.';
         interventions.push({ type: 'streak-nudge', tool: name, streak: STREAK_NUDGE_AT });
